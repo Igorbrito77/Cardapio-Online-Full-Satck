@@ -1,7 +1,5 @@
 import React, {useState, useEffect} from 'react';
-import {Link, useHistory} from 'react-router-dom';
-import {FiPower, FiUser} from 'react-icons/fi';
-import {AiOutlineShoppingCart} from 'react-icons/ai';
+import {FiUser} from 'react-icons/fi';
 
 import logoImg from '../../assets/castor.png';
 
@@ -12,7 +10,6 @@ import './styles.css'
 
 function Cabecalho(){
 
-    const usuario_id = localStorage.getItem('usuario_id');
     const usuario_nome = localStorage.getItem('usuario_nome');
 
     async function logout(){

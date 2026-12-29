@@ -1,5 +1,4 @@
 import React, {useState, useEffect} from 'react';
-import {Link, useHistory} from 'react-router-dom';
 // import {FiPower, FiTrash2} from 'react-icons/fi';
 
 import api from '../../services/api';
@@ -26,7 +25,7 @@ function PaginaInicial(){
     useEffect( () =>{
 
         const usuario_id = localStorage.getItem('usuario_id');
-        if(!usuario_id || usuario_id == 0){
+        if(!usuario_id || Number(usuario_id) === 0){
             alert('Você precisa fazer o login para acessar essa página.');
             window.location.href = '/';
         }
@@ -112,7 +111,7 @@ function PaginaInicial(){
 
     function handleItensSelecionadosIds(id, tipo){
 
-        if(tipo == 'proteina'){
+        if(tipo === 'proteina'){
 
 
             console.log("proteina_anterior_id ---> ", proteina_anterior_id );
@@ -135,7 +134,7 @@ function PaginaInicial(){
 
         }
 
-        else if (tipo == 'acompanhamento'){
+        else if (tipo === 'acompanhamento'){
 
             if(itensSelecionadosIds.includes(id))      
                 setItensSelecionadosIds(itensSelecionadosIds.filter(item => item !== id));            
@@ -145,7 +144,7 @@ function PaginaInicial(){
         }
 
 
-        else if (tipo == 'bebida'){
+        else if (tipo === 'bebida'){
 
             if(id === bebida_anterior_id) {
                 setItensSelecionadosIds(itensSelecionadosIds.filter(item => item !== id));
@@ -159,7 +158,7 @@ function PaginaInicial(){
         }
 
 
-        else if (tipo == 'sobremesa'){
+        else if (tipo === 'sobremesa'){
 
              if(id === sobremesa_anterior_id) {
                 setItensSelecionadosIds(itensSelecionadosIds.filter(item => item !== id));
@@ -212,14 +211,9 @@ function PaginaInicial(){
             return;
         }
 
-        let itens_selecionados_nomes_aux = todos_itens.map( item => {
-
-            if(itensSelecionadosIds.includes(item.id)){
-                return item.nome;
-            }
-        });
-
-        itens_selecionados_nomes_aux = itens_selecionados_nomes_aux.filter(item => item !== undefined);
+        const itens_selecionados_nomes_aux = todos_itens
+            .filter(item => itensSelecionadosIds.includes(item.id))
+            .map(item => item.nome);
 
         console.log("itens_selecionados_nomes_aux ===> ", itens_selecionados_nomes_aux);
 
