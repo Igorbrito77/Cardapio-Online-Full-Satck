@@ -133,10 +133,10 @@ As rotas continuam as mesmas: `/`, `/pedidos` e `/lista`.
 ### Fase 5: Pedido no front
 > Atende: RN13, RN16, RN17, RN18, RN20
 
-- [ ] `PaginaInicial`: carregando e erro ao buscar o cardápio; a lista enviada passa a ser calculada da seleção, sem o segundo estado
-- [ ] Confirmação: "Enviando...", um envio por vez, erro dentro do resumo com a escolha mantida, e o aviso da RN18 quando não há resposta
-- [ ] Testes: CA17, CA18 e CA19
-- [ ] `./scripts/check.sh` verde por inteiro
+- [x] `PaginaInicial`: carregando e erro ao buscar o cardápio; a lista enviada passa a ser calculada da seleção, sem o segundo estado
+- [x] `src/components/ConfirmarPedido/` (novo), com o resumo que ficava em `PaginaInicial`: "Enviando...", um envio por vez, erro dentro do resumo com a escolha mantida, e o aviso da RN18 quando não há resposta
+- [x] Testes: CA17, CA18 e CA19
+- [x] `./scripts/check.sh` verde por inteiro
 
 ### Fase 6: Aplicar e conferir
 > Atende: RN11, RN19, BT01, BT02
