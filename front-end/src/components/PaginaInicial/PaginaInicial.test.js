@@ -39,7 +39,7 @@ beforeEach(() => {
 
 test('escolha única troca o item, e acompanhamento acumula', async () => {
     const chamadas = await escolherEAbrirResumo(
-        ok({ id: 1, numero: 12 }, 201), 'Arroz', 'Feijão', 'Lasanha', 'Peixe frito', 'Pavê de Bis', 'Pavê de Bis',
+        ok({ id: 1, numero: '012/2026' }, 201), 'Arroz', 'Feijão', 'Lasanha', 'Peixe frito', 'Pavê de Bis', 'Pavê de Bis',
     );
     expect(botao('Peixe frito')).toHaveAttribute('aria-pressed', 'true');
     expect(botao('Lasanha')).toHaveAttribute('aria-pressed', 'false');
@@ -48,7 +48,7 @@ test('escolha única troca o item, e acompanhamento acumula', async () => {
     expect(resumo.getByText('Peixe frito')).toBeInTheDocument();
 
     userEvent.click(botao('Confirmar'));
-    await screen.findByText('Pedido nº 12 finalizado');
+    await screen.findByText('Pedido nº 012/2026 finalizado');
     expect(envios(chamadas)).toEqual([{ rota: 'post pedido', dados: { alimento_ids: [1, 2, 4] } }]);
     userEvent.click(botao('Ver meus pedidos'));
     await waitFor(() => expect(window.location.pathname).toBe('/pedidos'));
@@ -81,7 +81,7 @@ test('002 CA11: foto que falha dá lugar à imagem substituta', async () => {
 });
 
 test('002 CA13: retirar pelo resumo desmarca no cardápio e tira do pedido', async () => {
-    const chamadas = await abrir({ 'post pedido': ok({ id: 1, numero: 12 }, 201) });
+    const chamadas = await abrir({ 'post pedido': ok({ id: 1, numero: '012/2026' }, 201) });
     userEvent.click(await screen.findByRole('button', { name: 'Arroz' }));
     userEvent.click(botao('Lasanha'));
     expect(botao('2 itens')).toBeInTheDocument();
@@ -91,7 +91,7 @@ test('002 CA13: retirar pelo resumo desmarca no cardápio e tira do pedido', asy
     expect(botao('1 item')).toBeInTheDocument();
     userEvent.click(botao('Finalizar pedido'));
     userEvent.click(botao('Confirmar'));
-    await screen.findByText('Pedido nº 12 finalizado');
+    await screen.findByText('Pedido nº 012/2026 finalizado');
     expect(envios(chamadas)[0].dados).toEqual({ alimento_ids: [3] });
 });
 
@@ -107,8 +107,8 @@ test('CA17: clique repetido envia um só pedido, e o sucesso espera a resposta',
     expect(screen.getByRole('dialog', { name: 'Confirme seu pedido' })).toBeInTheDocument();
     expect(screen.queryByText(/finalizado/)).not.toBeInTheDocument();
 
-    await act(async () => responder(ok({ id: 1, numero: 12 }, 201)));
-    expect(await screen.findByText('Pedido nº 12 finalizado')).toBeInTheDocument();
+    await act(async () => responder(ok({ id: 1, numero: '012/2026' }, 201)));
+    expect(await screen.findByText('Pedido nº 012/2026 finalizado')).toBeInTheDocument();
     expect(envios(chamadas)).toHaveLength(1);
 });
 
@@ -198,6 +198,32 @@ test('se o cardápio não carregar, avisa e tenta de novo', async () => {
     expect(await screen.findByRole('button', { name: 'Arroz' })).toBeInTheDocument();
 });
 
+test('003 CA30: quem já pediu hoje não monta outro', async () => {
+    await abrir({ 'get pedido': ok([{ id: 7, numero: '007/2026', de_hoje: true, alimentos: [] }]) });
+    expect(await screen.findByText(/Você já fez o pedido de hoje: nº 007\/2026\./)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Arroz' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Finalizar pedido' })).not.toBeInTheDocument();
+});
+
+test('003 CA28: se o pedido foi feito em outra aba, a recusa cita o número', async () => {
+    const motivo = 'Você já fez o pedido de hoje: nº 007/2026.';
+    await escolherEAbrirResumo(recusa(409, 'JA_PEDIU_HOJE', motivo), 'Arroz');
+    userEvent.click(botao('Confirmar'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(motivo);
+    expect(screen.queryByText(/finalizado/)).not.toBeInTheDocument();
+});
+
+test('se não der para saber dos pedidos, avisa e busca só o que falhou', async () => {
+    let resposta = semResposta;
+    const chamadas = await abrir({ 'get pedido': () => resposta });
+    const tentar = await screen.findByRole('button', { name: 'Tentar de novo' });
+    expect(screen.queryByRole('button', { name: 'Arroz' })).not.toBeInTheDocument();
+    resposta = ok([]);
+    userEvent.click(tentar);
+    expect(await screen.findByRole('button', { name: 'Arroz' })).toBeInTheDocument();
+    expect(chamadas.filter(({ rota }) => rota === 'get alimento')).toHaveLength(1);
+});
+
 describe('002 CA19: sessão vencida no meio do pedido', () => {
     /** Igor escolhe Arroz e Lasanha, a sessão vence ao confirmar e alguém entra na mesma página. */
     async function vencerEEntrar(quemEntra) {
@@ -256,13 +282,13 @@ describe('002 CA19: sessão vencida no meio do pedido', () => {
         let sessao = ok({ id: 1, nome: 'Igor' });
         await abrir({
             'get sessao': () => sessao,
-            'post pedido': ok({ id: 7, numero: 12 }, 201),
+            'post pedido': ok({ id: 7, numero: '012/2026' }, 201),
             'post sessao': () => (sessao = ok({ id: 1, nome: 'Igor' })),
         });
         userEvent.click(await screen.findByRole('button', { name: 'Arroz' }));
         userEvent.click(botao('Finalizar pedido'));
         userEvent.click(botao('Confirmar'));
-        await screen.findByRole('heading', { name: 'Pedido nº 12 finalizado' });
+        await screen.findByRole('heading', { name: 'Pedido nº 012/2026 finalizado' });
 
         sessao = sessaoVencida; // a janela volta ao foco, e a sessão é conferida
         act(() => { window.dispatchEvent(new Event('focus')); });

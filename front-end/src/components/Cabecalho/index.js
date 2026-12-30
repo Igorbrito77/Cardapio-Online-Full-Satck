@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiLogOut, FiUser } from 'react-icons/fi';
+import { FiClipboard, FiLock, FiLogOut, FiUser, FiUsers } from 'react-icons/fi';
 
 import rostoImg from '../../assets/castor-rosto.png';
 
@@ -8,12 +8,19 @@ import './styles.css'
 import { useSessao } from '../../sessao';
 import Aviso from '../Aviso';
 
+const DO_ADMINISTRADOR = [
+    { para: '/resumo', texto: 'Resumo do dia', Icone: FiClipboard },
+    { para: '/funcionarios', texto: 'Funcionários', Icone: FiUsers },
+];
+const DE_TODOS = [{ para: '/senha', texto: 'Trocar senha', Icone: FiLock }];
+
 function Cabecalho() {
-    const { nome, sair } = useSessao();
+    const { nome, perfil, sair } = useSessao();
     const [aberto, setAberto] = useState(false);
     const [saida, setSaida] = useState('parada'); // 'parada', 'saindo' ou 'falhou'
     const saindo = saida === 'saindo';
     const botao = useRef(null);
+    const opcoes = perfil === 'administrador' ? [...DO_ADMINISTRADOR, ...DE_TODOS] : DE_TODOS;
 
     async function logout() {
         setSaida('saindo');
@@ -61,6 +68,12 @@ function Cabecalho() {
 
                         {aberto && (
                             <div className="menu-dropdown">
+                                {opcoes.map(({ para, texto, Icone }) => (
+                                    <Link key={para} to={para} onClick={() => setAberto(false)}>
+                                        <Icone aria-hidden="true" />
+                                        {texto}
+                                    </Link>
+                                ))}
                                 <button onClick={logout} disabled={saindo}>
                                     <FiLogOut aria-hidden="true" />
                                     {saindo ? 'Saindo...' : 'Sair'}

@@ -100,6 +100,50 @@ a {
     background: var(--principal-suave);
 }
 
+/* Campos em coluna, com o rótulo sempre visível. */
+.formulario .aviso {
+    width: 100%;
+    margin: 16px 0 0;
+}
+
+.formulario label {
+    margin-top: 16px;
+    font-weight: 600;
+}
+
+.formulario input {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 4px;
+    padding: 8px 12px;
+    border: 1px solid var(--borda-campo);
+    border-radius: 8px;
+    background: var(--superficie);
+}
+
+.formulario .botao-principal {
+    margin-top: 24px;
+}
+
+.formulario-ajuda {
+    margin-top: 4px;
+    color: var(--texto-suave);
+    font-size: 14px;
+}
+
+.voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.voltar:hover {
+    text-decoration: underline;
+}
+
 @media (min-width: 768px) {
     .pagina {
         padding: 32px 32px 64px;

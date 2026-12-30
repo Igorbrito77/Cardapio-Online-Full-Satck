@@ -3,19 +3,6 @@
     padding-bottom: 0;
 }
 
-.cardapio-voltar {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.cardapio-voltar:hover {
-    text-decoration: underline;
-}
-
 .cardapio-data {
     color: var(--texto-suave);
 }

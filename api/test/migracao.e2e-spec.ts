@@ -1,43 +1,24 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { DataSource } from 'typeorm';
+import { FotosDoProjeto1798600200000 } from '../src/database/migrations/1798600200000-FotosDoProjeto';
 import { opcoesDoBanco } from '../src/database/opcoes';
 import { conferirSenha } from '../src/users/senha';
-import { exigirBancoDeTeste } from './apoio';
-
-const sql = (nome: string) =>
-  readFileSync(join(__dirname, '..', 'sql', nome), 'utf8');
+import { criarBanco } from './apoio';
 
 /** Um banco como o dos dados iniciais, sem migration nenhuma, criado à parte dentro do `db-teste`. */
 describe('Migrations (e2e)', () => {
   const NOME = 'migracao_teste';
-  let servidor: DataSource;
   let banco: DataSource;
 
-  beforeAll(async () => {
-    exigirBancoDeTeste();
-    servidor = await new DataSource({
-      ...opcoesDoBanco(),
-      migrationsRun: false,
-    }).initialize();
-  });
   beforeEach(async () => {
-    await servidor.query(`DROP DATABASE IF EXISTS ${NOME}`);
-    await servidor.query(`CREATE DATABASE ${NOME}`);
+    await criarBanco(NOME);
     banco = await new DataSource({
       ...opcoesDoBanco(),
       database: NOME,
       migrationsRun: false,
       logging: false,
     }).initialize();
-    await banco.query(sql('create_tables.sql'));
-    await banco.query(sql('fill_tables.sql'));
   });
   afterEach(() => banco.destroy());
-  afterAll(async () => {
-    await servidor.query(`DROP DATABASE IF EXISTS ${NOME}`);
-    await servidor.destroy();
-  });
 
   it('CA12: as senhas continuam valendo e os pedidos continuam iguais', async () => {
     await banco.query(
@@ -48,12 +29,14 @@ describe('Migrations (e2e)', () => {
     );
     await banco.query(`UPDATE usuario SET senha = 'çá 😀' WHERE id = 2`);
     const fotografar = async () => ({
-      pedidos: await banco.query<unknown>('SELECT * FROM pedido ORDER BY id'),
+      pedidos: await banco.query<unknown>(
+        'SELECT id, data, usuario_id FROM pedido ORDER BY id',
+      ),
       itens: await banco.query<unknown>(
         'SELECT * FROM pedido_alimento ORDER BY id',
       ),
       usuarios: await banco.query<unknown>(
-        'SELECT id, nome, email FROM usuario ORDER BY id',
+        'SELECT id, nome, email FROM usuario WHERE id <= 5 ORDER BY id',
       ),
     });
     const antes = await fotografar();
@@ -95,7 +78,77 @@ describe('Migrations (e2e)', () => {
       { id: 3, url: 'https://minha' },
     ]);
 
-    await banco.undoLastMigration();
+    // As que vieram depois não têm volta, então a de fotos é desfeita à parte.
+    const consulta = banco.createQueryRunner();
+    await new FotosDoProjeto1798600200000().down(consulta);
+    await consulta.release();
     expect(await fotos()).toEqual(antes);
+  });
+
+  it('003 CA01: as cinco contas viram funcionário, e nasce o administrador', async () => {
+    await banco.runMigrations();
+    const usuarios = await banco.query<
+      { email: string; perfil: string; ativo: boolean; senha_hash: string }[]
+    >('SELECT email, perfil, ativo, senha_hash FROM usuario ORDER BY id');
+
+    expect(usuarios.map(({ email, perfil }) => [email, perfil])).toEqual([
+      ['igor@gmail.com', 'funcionario'],
+      ['joao@gmail.com', 'funcionario'],
+      ['maria@gmail.com', 'funcionario'],
+      ['melissa@gmail.com', 'funcionario'],
+      ['caio@gmail.com', 'funcionario'],
+      ['admin@gmail.com', 'administrador'],
+    ]);
+    for (const { ativo, senha_hash } of usuarios) {
+      expect(ativo).toBe(true);
+      expect(await conferirSenha('123', senha_hash)).toBe(true);
+    }
+  });
+
+  it('003: se o e-mail do administrador já existe, avisa e não muda nada', async () => {
+    await banco.query(
+      `INSERT INTO usuario (nome, email, senha) VALUES ('Outro', ' Admin@gmail.com', 'abc')`,
+    );
+    await expect(banco.runMigrations()).rejects.toThrow('admin@gmail.com');
+    const colunas = await banco.query<unknown[]>(
+      `SELECT 1 FROM information_schema.columns WHERE table_name = 'usuario' AND column_name = 'perfil'`,
+    );
+    expect(colunas).toEqual([]);
+  });
+
+  it('003 CA19 e CA31: renumera por data dentro do ano de Brasília, e a contagem continua', async () => {
+    await banco.query(`
+      INSERT INTO pedido (id, numero, data, usuario_id) VALUES
+        (3, 30, '2026-12-29 21:05', 1),
+        (5, 50, '2026-12-30 02:18', 1), -- 29/12 em Brasília, como o anterior
+        (6, 60, '2026-12-28 15:12', 2),
+        (7, 70, '2027-01-01 02:59', 2), -- 31/12/2026, 23h59
+        (8, 80, '2027-01-01 03:00', 3)
+    `);
+    await banco.runMigrations();
+
+    const pedidos = await banco.query<
+      { id: number; sequencial: number; ano: number }[]
+    >('SELECT id, sequencial, ano FROM pedido ORDER BY ano, sequencial');
+    expect(
+      pedidos.map(({ id, sequencial, ano }) => [id, sequencial, ano]),
+    ).toEqual([
+      [6, 1, 2026],
+      [3, 2, 2026],
+      [5, 3, 2026],
+      [7, 4, 2026],
+      [8, 1, 2027],
+    ]);
+    expect(
+      await banco.query('SELECT ano, ultimo FROM numeracao_pedido ORDER BY 1'),
+    ).toEqual([
+      { ano: 2026, ultimo: 4 },
+      { ano: 2027, ultimo: 1 },
+    ]);
+    await expect(
+      banco.query(
+        `INSERT INTO pedido (data, usuario_id, sequencial, ano) VALUES (now(), 1, 4, 2026)`,
+      ),
+    ).rejects.toThrow('UQ_pedido_numero');
   });
 });

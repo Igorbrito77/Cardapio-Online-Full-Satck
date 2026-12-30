@@ -30,28 +30,12 @@
     line-height: 1.2;
 }
 
-.login-form .aviso {
-    width: 100%;
-    margin: 16px 0 0;
+.login-form .botao-secundario {
+    margin-top: 12px;
 }
 
-.login-form label {
-    margin-top: 16px;
-    font-weight: 600;
-}
-
-.login-form input {
-    width: 100%;
-    min-height: 48px;
-    margin-top: 4px;
-    padding: 8px 12px;
-    border: 1px solid var(--borda-campo);
-    border-radius: 8px;
-    background: var(--superficie);
-}
-
-.login-form .botao-principal {
-    margin-top: 24px;
+.login-orientacao {
+    margin-top: 12px;
 }
 
 @media (min-width: 768px) {

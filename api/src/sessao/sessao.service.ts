@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThanOrEqual, MoreThan, Repository } from 'typeorm';
@@ -7,6 +7,7 @@ import { conferirSenha } from '../users/senha';
 import type { CredenciaisDto } from './dto/credenciais.dto';
 import { Sessao } from './entities/sessao.entity';
 import { CredenciaisInvalidas } from './sessao.erros';
+import { resumir } from './token';
 
 const DURACAO_EM_MS = 8 * 60 * 60 * 1000;
 
@@ -27,14 +28,19 @@ export class SessaoService {
       .where('lower(trim(u.email)) = lower(trim(:email))', { email })
       .getOne();
     const confere = await conferirSenha(senha, usuario?.senhaHash);
-    if (!usuario || !confere) throw new CredenciaisInvalidas();
+    // Conta desativada responde como senha errada, e só depois do cálculo: nem o texto nem o tempo a denunciam.
+    if (!usuario?.ativo || !confere) throw new CredenciaisInvalidas();
     return { usuario, token: await this.abrir(usuario.id) };
   }
 
-  /** Usuário da sessão em vigor, ou null se ela não existir, tiver sido encerrada ou estiver vencida. */
+  /** Usuário da sessão em vigor, ou null se ela não existir, tiver sido encerrada, estiver vencida ou for de conta desativada. */
   async identificar(token: string): Promise<User | null> {
     const sessao = await this.sessoes.findOne({
-      where: { tokenHash: resumir(token), expiraEm: MoreThan(new Date()) },
+      where: {
+        tokenHash: resumir(token),
+        expiraEm: MoreThan(new Date()),
+        usuario: { ativo: true },
+      },
       relations: { usuario: true },
     });
     return sessao?.usuario ?? null;
@@ -56,9 +62,4 @@ export class SessaoService {
     });
     return token;
   }
-}
-
-/** O token já é aleatório e longo, então um hash rápido basta. */
-export function resumir(token: string): string {
-  return createHash('sha256').update(token).digest('hex');
 }

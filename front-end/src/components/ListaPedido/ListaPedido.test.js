@@ -6,7 +6,7 @@ import { ok, semResposta, simularApi } from '../../testes/apiFalsa';
 
 const pedido = {
     id: 7,
-    numero: 12,
+    numero: '012/2026',
     data: '2026-12-29T15:00:00.000Z',
     alimentos: [{ id: 5, nome: 'Arroz' }, { id: 2, nome: 'Lasanha' }],
 };
@@ -24,7 +24,7 @@ function abrir(respostaDosPedidos) {
 
 test('mostra número, data e itens de cada pedido', async () => {
     abrir(ok([pedido]));
-    expect(await screen.findByRole('listitem')).toHaveTextContent('Pedido nº 1229/12/2026Arroz, Lasanha');
+    expect(await screen.findByRole('listitem')).toHaveTextContent('Pedido nº 012/202629/12/2026Arroz, Lasanha');
 });
 
 test('002 CA17: sem pedidos, mostra um só botão, que leva ao cardápio', async () => {
@@ -62,4 +62,17 @@ test('CA10: o id guardado no navegador não muda de quem são os pedidos', async
         expect(['get sessao', 'get pedido']).toContain(rota); // sem id no endereço
         expect(dados).toBeUndefined();
     });
+});
+
+test('003 CA30: quem já pediu hoje vê o número e não encontra botão de pedir', async () => {
+    abrir(ok([{ ...pedido, numero: '007/2026', de_hoje: true }, { ...pedido, id: 6, numero: '003/2026', de_hoje: false }]));
+    expect(await screen.findByText('Você já fez o pedido de hoje: nº 007/2026.')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.queryByRole('link', { name: /pedido/i })).not.toBeInTheDocument();
+});
+
+test('quem só pediu em outros dias pode fazer um novo', async () => {
+    abrir(ok([{ ...pedido, de_hoje: false }]));
+    expect(await screen.findByRole('link', { name: 'Novo pedido' })).toBeInTheDocument();
+    expect(screen.queryByText(/pedido de hoje/)).not.toBeInTheDocument();
 });

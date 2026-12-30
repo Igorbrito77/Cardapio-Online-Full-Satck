@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { User } from '../users/entities/user.entity';
+import { type Perfil, User } from '../users/entities/user.entity';
 import { apagarToken, gravarToken, lerToken } from './cookie';
 import { CredenciaisDto } from './dto/credenciais.dto';
 import { Publico, UsuarioLogado } from './sessao.guard';
@@ -20,6 +20,7 @@ import { SessaoService } from './sessao.service';
 interface QuemEntrou {
   id: number;
   nome: string;
+  perfil: Perfil;
 }
 
 @Controller('sessao')
@@ -32,7 +33,7 @@ export class SessaoController {
   @ApiOperation({ summary: 'Entrar com e-mail e senha' })
   @ApiResponse({
     status: 200,
-    description: '{ id, nome } e o cookie da sessão.',
+    description: '{ id, nome, perfil } e o cookie da sessão.',
   })
   @ApiResponse({ status: 400, description: 'Falta o e-mail ou a senha.' })
   @ApiResponse({ status: 401, description: 'E-mail ou senha inválidos.' })
@@ -46,15 +47,15 @@ export class SessaoController {
     const anterior = lerToken(req);
     if (anterior) await this.sessaoService.sair(anterior);
     gravarToken(res, token);
-    return { id: usuario.id, nome: usuario.nome };
+    return apresentar(usuario);
   }
 
   @Get()
   @ApiOperation({ summary: 'Quem está logado' })
-  @ApiResponse({ status: 200, description: '{ id, nome }' })
+  @ApiResponse({ status: 200, description: '{ id, nome, perfil }' })
   @ApiResponse({ status: 401, description: 'Sem sessão, ou sessão vencida.' })
   atual(@UsuarioLogado() usuario: User): QuemEntrou {
-    return { id: usuario.id, nome: usuario.nome };
+    return apresentar(usuario);
   }
 
   @Delete()
@@ -70,4 +71,8 @@ export class SessaoController {
     if (token) await this.sessaoService.sair(token);
     apagarToken(res);
   }
+}
+
+function apresentar({ id, nome, perfil }: User): QuemEntrou {
+  return { id, nome, perfil };
 }

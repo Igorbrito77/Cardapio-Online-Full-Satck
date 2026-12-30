@@ -49,7 +49,10 @@ Contraste medido sobre o fundo em que cada cor é usada.
 | Mensagem | `Aviso` |
 | Alimento que se escolhe | `CartaoAlimento` |
 | O que já foi escolhido | `ResumoDoPedido`: um só, e o CSS o põe ao lado ou embaixo. Dois fariam o leitor de tela ler em dobro |
-| Janela sobre a página | O padrão de `ConfirmarPedido` |
+| Janela sobre a página | `Janela`, que já cuida de foco, Tab, Esc e cortina |
+| Campos de formulário | Classe `formulario`, de `src/index.css`, com `formulario-ajuda` para o texto de apoio |
+| Senha | `CampoSenha`, com o botão que a mostra |
+| Voltar à tela anterior | Classe `voltar`, de `src/index.css` |
 
 ## Textos de interface
 - Botão é verbo: "Finalizar pedido". Durante o envio, vira "Enviando..." e fica desabilitado.
@@ -79,18 +82,17 @@ O `check.sh` não vê aparência. Abra `http://localhost:3000` e confira:
 
 ## Pendências conhecidas
 Não são achado em diff que não toque nelas.
-- O Guaracamp não tem foto de licença livre e mostra a imagem substituta. Basta salvar uma em
-  `front-end/public/fotos/guaracamp.jpg`: o banco já aponta para ela.
 - Bolo no pote, Pavê de Bis, Frango grelhado e Sundae de Morango têm foto parecida, não exata.
 
 ## Armadilhas
 1. Endereço de foto que não existe em `public/` responde 200, com a página da aplicação no lugar. O status não prova que
    a foto abre: confira o `content-type` ou o navegador.
-2. Foto nova só entra com licença CC0, domínio público ou CC BY, e com o crédito em `public/fotos/creditos.html`.
+2. Foto nova só entra com licença CC0, domínio público ou CC BY, e com o crédito em `public/fotos/creditos.html`. A única
+   exceção é a do Guaracamp, escolhida pelo dono do projeto (spec 003), e a página de créditos diz isso.
 3. Barra presa na tela (`position: sticky`) cobre o item que recebe o foco: ele precisa de `scroll-margin`, como em
    `CartaoAlimento`. Se a altura da barra mudar, mude o valor junto.
 4. Um clique no fundo, ou um botão que fica desabilitado, tira o foco da janela sobre a página: com `onKeyDown` nela, o
-   Esc para de funcionar. Ouça Esc e Tab no `document`, como em `components/ConfirmarPedido`.
+   Esc para de funcionar. Por isso `Janela` ouve Esc e Tab no `document`.
 5. `public/fotos/creditos.html` é página estática, fora do bundle: não lê os tokens de `index.css` e repete três
    hexadecimais iguais a `--fundo`, `--texto` e `--principal`. É a única exceção à invariante 1: se esses tokens mudarem,
    mude a página junto.

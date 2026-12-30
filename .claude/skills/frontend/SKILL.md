@@ -13,13 +13,16 @@ description: >-
 - Chamada à API sempre pela instância de `src/services/api.js`, o único lugar com o endereço dela. Para buscar uma lista,
   `useBusca`; para o texto de um erro, `lerMensagem`.
 - Quem está logado vem de `useSessao()`, em `src/sessao/`. Tela que exige login fica dentro de `RotaPrivada`,
-  que confere a sessão a cada troca de tela e quando a janela volta ao foco.
+  que confere a sessão a cada troca de tela e quando a janela volta ao foco. A que é só do administrador fica também em
+  `RotaDeAdministrador`.
 - Sessão vencida é tratada uma vez, em `api.js`, que leva ao login. A tela não precisa conferir 401.
 - A mesma pessoa é reconhecida pelo `id` que a API devolve, nunca pelo nome, que se repete.
 - Escolha do cardápio que sobrevive à sessão vencida: `lerEscolhaGuardada` e `anotarEscolha`, de `useSessao()`. Fica só na
   memória, e some ao sair, ao trocar de usuário ou ao recarregar a página. `ConfirmarPedido` a esvazia (`aoGravar`) assim
   que o `POST /pedido` é confirmado: sem isso, um 401 com a janela de sucesso aberta a devolveria marcada, e um novo
   "Finalizar" duplicaria o pedido.
+- Depois de gravar, `mudar`, de `useBusca`, aplica à lista o que a API devolveu.
+- O dia de um pedido vem pronto da API (`de_hoje`, `data` do resumo). A tela não calcula fuso.
 - Mensagem na tela: componente `Aviso`.
 - Aparência e textos de interface: skill `visual`.
 
@@ -56,3 +59,5 @@ Enquanto não forem decididas, siga o que existe: Create React App e CSS por com
    por clique, como o CA09 do "Novo Pedido" em `App.test.js`.
 7. Link para página estática de `public/` recarrega a aplicação e perde o que só está na memória, como a escolha do
    cardápio. Abra em outra aba (`target="_blank" rel="noopener noreferrer"`), como em `PaginaInicial`.
+8. Botão que fica desabilitado no envio perde o foco no navegador, mas não no Jest. Se ele continua na tela depois, use
+   `useFocoDeVolta`, de `src/services/`.

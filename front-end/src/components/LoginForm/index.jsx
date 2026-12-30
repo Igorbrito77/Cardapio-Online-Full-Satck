@@ -5,6 +5,7 @@ import './styles.css';
 import { lerMensagem } from '../../services/api';
 import { useSessao } from '../../sessao';
 import Aviso from '../Aviso';
+import Janela from '../Janela';
 import logoImg from '../../assets/castor.png';
 
 export default function LoginForm() {
@@ -15,6 +16,7 @@ export default function LoginForm() {
     const [senha, setSenha] = useState('');
     const [enviando, setEnviando] = useState(false);
     const [erro, setErro] = useState(null);
+    const [semCadastro, setSemCadastro] = useState(false);
 
     async function realizar_login(e) {
         e.preventDefault();
@@ -39,7 +41,7 @@ export default function LoginForm() {
         <main className="login">
             <img className="login-marca" src={logoImg} alt="Cardápio Diário" />
 
-            <form className="login-form" onSubmit={realizar_login} noValidate>
+            <form className="login-form formulario" onSubmit={realizar_login} noValidate>
                 <h1>Entrar</h1>
 
                 {aviso && !erro && <Aviso>{aviso}</Aviso>}
@@ -66,7 +68,20 @@ export default function LoginForm() {
                 <button className="botao-principal" type="submit" disabled={enviando}>
                     {enviando ? 'Entrando...' : 'Entrar'}
                 </button>
+                <button className="botao-secundario" type="button" onClick={() => setSemCadastro(true)}>
+                    Não tenho cadastro
+                </button>
             </form>
+
+            {semCadastro && (
+                <Janela titulo="Não tenho cadastro" aoFechar={() => setSemCadastro(false)}>
+                    <p className="login-orientacao">
+                        Peça ao administrador do refeitório para criar o seu cadastro. Ele vai informar o e-mail e a senha
+                        para você entrar.
+                    </p>
+                    <button className="botao-principal" onClick={() => setSemCadastro(false)}>Entendi</button>
+                </Janela>
+            )}
         </main>
     );
 }

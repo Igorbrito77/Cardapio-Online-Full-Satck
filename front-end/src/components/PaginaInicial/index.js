@@ -21,7 +21,9 @@ const CATEGORIAS = [
 
 function PaginaInicial() {
     const navigate = useNavigate();
-    const { estado, dados: alimentos, tentar } = useBusca('alimento');
+    const cardapio = useBusca('alimento');
+    const historico = useBusca('pedido'); // para avisar antes de a pessoa montar um segundo pedido no dia
+    const alimentos = cardapio.dados;
     const { lerEscolhaGuardada, anotarEscolha } = useSessao();
     const [selecionados, setSelecionados] = useState(lerEscolhaGuardada); // ids, de todas as categorias
     const [confirmando, setConfirmando] = useState(false);
@@ -36,8 +38,14 @@ function PaginaInicial() {
         day: '2-digit'
     });
 
-    const vazio = estado === 'pronto' && alimentos.length === 0;
-    const temItens = estado === 'pronto' && !vazio;
+    const buscas = [cardapio, historico];
+    const pronto = buscas.every(({ estado }) => estado === 'pronto');
+    const falhou = buscas.some(({ estado }) => estado === 'erro');
+    const tentar = () => buscas.forEach((busca) => busca.estado === 'erro' && busca.tentar());
+
+    const deHoje = historico.dados.find(({ de_hoje }) => de_hoje);
+    const vazio = pronto && !deHoje && alimentos.length === 0;
+    const temItens = pronto && !deHoje && !vazio;
 
     const daCategoria = ({ nome }) => alimentos.filter((alimento) => alimento.categoria_nome === nome);
     const escolhidosDa = (categoria) => daCategoria(categoria).filter(({ id }) => selecionados.includes(id));
@@ -64,18 +72,19 @@ function PaginaInicial() {
             <Cabecalho />
 
             <main className="pagina pagina-cardapio">
-                <Link className="cardapio-voltar" to="/pedidos">
+                <Link className="voltar" to="/pedidos">
                     <FaArrowLeft aria-hidden="true" /> Voltar
                 </Link>
                 <h1>Monte sua refeição</h1>
                 <p className="cardapio-data">{dataAtual}</p>
 
-                {estado === 'carregando' && <Aviso>Carregando cardápio...</Aviso>}
-                {estado === 'erro' && (
+                {!pronto && !falhou && <Aviso>Carregando cardápio...</Aviso>}
+                {falhou && (
                     <Aviso tipo="erro" acao="Tentar de novo" aoAgir={tentar}>
                         Não foi possível carregar o cardápio.
                     </Aviso>
                 )}
+                {pronto && deHoje && <Aviso>Você já fez o pedido de hoje: nº&nbsp;{deHoje.numero}. Amanhã tem mais.</Aviso>}
                 {vazio && <Aviso acao="Tentar de novo" aoAgir={tentar}>O cardápio ainda não tem itens.</Aviso>}
 
                 {temItens && (

@@ -7,6 +7,7 @@ import { validacao } from './comum/validacao';
 import { opcoesDoBanco } from './database/opcoes';
 import { PedidoModule } from './pedido/pedido.module';
 import { SessaoModule } from './sessao/sessao.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { SessaoModule } from './sessao/sessao.module';
     AlimentoModule,
     PedidoModule,
     SessaoModule,
+    UsersModule,
   ],
   providers: [
     { provide: APP_PIPE, useValue: validacao },

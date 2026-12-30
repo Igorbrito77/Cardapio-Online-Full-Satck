@@ -10,7 +10,7 @@ const SessaoContext = createContext(null);
 const CHAVES_ANTIGAS = ['usuario_id', 'usuario_nome', 'usuario_email', 'usuarios_pedido', 'itens_pedido'];
 
 /**
- * Quem está logado, segundo a API. `estado` é 'carregando', 'logado', 'visitante' ou 'erro', quando não deu para
+ * Quem está logado, segundo a API: `id`, `nome` e `perfil`. `estado` é 'carregando', 'logado', 'visitante' ou 'erro', quando não deu para
  * perguntar. `aviso` é o que o login deve dizer a quem foi levado até ele.
  */
 export function SessaoProvider({ children }) {
@@ -22,10 +22,10 @@ export function SessaoProvider({ children }) {
     const escolhaAtual = useRef([]);
     const escolhaGuardada = useRef(null);
 
-    const abrir = useCallback(({ id, nome }) => {
+    const abrir = useCallback(({ id, nome, perfil }) => {
         if (escolhaGuardada.current?.usuarioId !== id) escolhaGuardada.current = null;
         usuarioId.current = id;
-        setSessao({ estado: 'logado', id, nome });
+        setSessao({ estado: 'logado', id, nome, perfil });
     }, []);
 
     const verificar = useCallback(async () => {
@@ -127,6 +127,12 @@ export function RotaPrivada() {
     }
     if (estado === 'visitante') return <Navigate to="/" replace state={{ aviso }} />;
     return <Outlet key={id} />; // outro usuário, tela nova: nada do anterior fica nela
+}
+
+/** Telas só do administrador, dentro de RotaPrivada. Como nela, a garantia é da API. */
+export function RotaDeAdministrador() {
+    const { perfil } = useSessao();
+    return perfil === 'administrador' ? <Outlet /> : <Navigate to="/pedidos" replace />;
 }
 
 /** O login. Quem já entrou vai para os pedidos, ou volta ao cardápio se a sessão venceu no meio de uma escolha. */

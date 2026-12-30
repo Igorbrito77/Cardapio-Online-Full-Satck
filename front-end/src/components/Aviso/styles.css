@@ -8,6 +8,10 @@
     background: var(--superficie);
 }
 
+.aviso p {
+    overflow-wrap: anywhere;
+}
+
 .aviso-erro {
     border-left-color: var(--perigo);
     color: var(--perigo);

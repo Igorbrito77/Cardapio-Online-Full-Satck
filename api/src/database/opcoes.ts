@@ -9,6 +9,8 @@ import { Sessao } from '../sessao/entities/sessao.entity';
 import { User } from '../users/entities/user.entity';
 import { ProtegeAcesso1798594108000 } from './migrations/1798594108000-ProtegeAcesso';
 import { FotosDoProjeto1798600200000 } from './migrations/1798600200000-FotosDoProjeto';
+import { PerfisDeUsuario1798649400000 } from './migrations/1798649400000-PerfisDeUsuario';
+import { NumeroPorAno1798653000000 } from './migrations/1798653000000-NumeroPorAno';
 
 export function opcoesDoBanco(): TypeOrmModuleOptions &
   PostgresConnectionOptions {
@@ -22,7 +24,12 @@ export function opcoesDoBanco(): TypeOrmModuleOptions &
     entities: [User, Sessao, Alimento, Categoria, Pedido, PedidoAlimento],
     synchronize: false,
     // Em ordem cronológica. As pendentes rodam quando a API sobe.
-    migrations: [ProtegeAcesso1798594108000, FotosDoProjeto1798600200000],
+    migrations: [
+      ProtegeAcesso1798594108000,
+      FotosDoProjeto1798600200000,
+      PerfisDeUsuario1798649400000,
+      NumeroPorAno1798653000000,
+    ],
     migrationsRun: true,
     // Sem 'query' nem 'error': os dois gravam no log os parâmetros, que podem ter dado pessoal. A falha de uma
     // consulta aparece mesmo assim, pelo FiltroDeErros.

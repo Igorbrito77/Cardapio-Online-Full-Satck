@@ -15,7 +15,7 @@ describe('Cardápio (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
-    app = await subirApi();
+    app = await subirApi('alimento_teste');
   });
   afterAll(() => app.close());
 

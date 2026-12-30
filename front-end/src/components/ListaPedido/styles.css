@@ -52,7 +52,7 @@
 
 @media (min-width: 768px) {
     .pedidos li {
-        grid-template-columns: 140px 120px 1fr;
+        grid-template-columns: 180px 120px 1fr;
         align-items: baseline;
         padding: 16px 24px;
     }

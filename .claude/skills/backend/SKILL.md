@@ -25,8 +25,8 @@ Na dúvida sobre o framework, consulte https://docs.nestjs.com/llms.txt em vez d
    passou a aceitar só o e-mail.
 4. Falha SEMPRE sai como exceção, com o status certo: uma classe que estende `ErroDaApi`, com `codigo` para o front e
    `message` pronta para a tela. NUNCA `return { message: 'Erro...' }`, que chega ao front como 201.
-5. Todo endpoint exige sessão; só `@Publico()` abre um. O usuário vem de `@UsuarioLogado()`, NUNCA de um id enviado pelo
-   cliente. Id de outro recebe a mesma resposta de um que não existe.
+5. Todo endpoint exige sessão; só `@Publico()` abre um, e `@SoAdministrador()` restringe ao administrador. O usuário vem de
+   `@UsuarioLogado()`, NUNCA de um id enviado pelo cliente. Id de outro recebe a mesma resposta de um que não existe.
 6. Gravação em mais de uma tabela usa uma transação e só o `manager` dela.
 7. Valor que vem de fora NUNCA é concatenado em SQL: vai como parâmetro (`:nome`).
 8. Segredo novo NUNCA é commitado: fica no `.env`, entra no compose como `${NOME:?mensagem}` e no `.env.example` com
@@ -47,16 +47,20 @@ O esquema muda por migration do TypeORM. `api/sql/*.sql` é o ponto de partida, 
 
 ## Testes
 - `*.spec.ts`, ao lado do arquivo, testa sem banco. `api/test/*.e2e-spec.ts` testa a API inteira, no serviço `db-teste`,
-  um Postgres na memória que o `check.sh` sobe e apaga.
+  um Postgres na memória que o `check.sh` sobe e apaga. Os arquivos rodam ao mesmo tempo, cada um no banco que passa a
+  `subirApi`: use um nome novo em arquivo novo.
 - O e2e só roda por `./scripts/check.sh api`. Fora do `db-teste` ele para antes de abrir a conexão, porque grava e apaga.
 - No e2e, `subirApi` aplica as migrations antes dos testes: `alimento.url` já é `/fotos/<nome>.jpg`, caminho relativo servido pelo front, que sai na resposta como `foto_url`.
-- `test/apoio.ts` tem `subirApi`, `entrar`, que devolve o cookie, e `limparPedidosESessoes`.
+- `test/apoio.ts` tem `subirApi`, `entrar`, que devolve o cookie, `limparPedidosESessoes`, `restaurarContas` e
+  `acertarRelogio`, para regra que depende do dia. A sessão também segue esse relógio: entre de novo depois de acertá-lo.
+- Cada login leva cerca de 200 ms, pelo custo do hash. Em arquivo com muitos testes, reaproveite a sessão.
 
 ## Pendências conhecidas
 Não são achado em diff que não toque nelas; ao tocar, corrija ou pergunte.
 - 8: usuário e senha do banco estão no `docker-compose.yml`. São os da máquina local.
 - 10: `GET /pedido` e `GET /alimento` devolvem a lista inteira. O de alimento já ordena por `id`, mas não tem limite.
-- Antes de publicar: limite de tentativas de login e cookie com `Secure`. Hoje o sistema só roda em `http`, na máquina local.
+- Antes de publicar: trocar a senha do administrador de exemplo, que está no `README.md`, limitar as tentativas de login e
+  pôr `Secure` no cookie. Hoje o sistema só roda em `http`, na máquina local.
 
 ## Armadilhas
 1. Import que começa com `src/` funciona na API e quebra no Jest. Use caminho relativo.
@@ -71,3 +75,7 @@ Não são achado em diff que não toque nelas; ao tocar, corrija ou pergunte.
    `pedido.service.ts`.
 8. O Postgres recusa o caractere `\0` em texto, e o erro vira 500: campo de texto novo que vai ao banco leva
    `@NotContains('\0')`, como em `sessao/dto/credenciais.dto.ts`.
+9. `applyDecorators`, do Nest, aplica as regras de cima para baixo, ao contrário de decorators empilhados, em que a de
+   baixo vem primeiro. A ordem decide qual mensagem sai: veja `users/dto/campos.ts`.
+10. O número do pedido sai de `numeracao_pedido`, e essa linha fica travada até o fim da transação. É ela que impede dois
+   pedidos simultâneos da mesma pessoa: a conferência de "já pediu hoje" precisa vir depois de pegar o número.

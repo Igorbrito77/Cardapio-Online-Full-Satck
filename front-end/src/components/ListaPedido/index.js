@@ -17,6 +17,7 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
 function ListaPedido() {
     const { estado, dados: pedidos, tentar } = useBusca('pedido');
     const semPedidos = estado === 'pronto' && pedidos.length === 0;
+    const deHoje = pedidos.find(({ de_hoje }) => de_hoje);
 
     return (
         <>
@@ -25,13 +26,14 @@ function ListaPedido() {
             <main className="pagina">
                 <div className="pedidos-topo">
                     <h1>Pedidos anteriores</h1>
-                    {!semPedidos && (
+                    {!semPedidos && !deHoje && (
                         <Link className="botao-principal" to="/lista">
                             <FaPlus aria-hidden="true" /> Novo pedido
                         </Link>
                     )}
                 </div>
 
+                {deHoje && <Aviso>Você já fez o pedido de hoje: nº&nbsp;{deHoje.numero}.</Aviso>}
                 {estado === 'carregando' && <Aviso>Carregando pedidos...</Aviso>}
                 {estado === 'erro' && (
                     <Aviso tipo="erro" acao="Tentar de novo" aoAgir={tentar}>
@@ -50,7 +52,7 @@ function ListaPedido() {
                     <ul className="pedidos">
                         {pedidos.map((pedido) => (
                             <li key={pedido.id}>
-                                <strong>Pedido nº {pedido.numero}</strong>
+                                <strong>Pedido nº&nbsp;{pedido.numero}</strong>
                                 <time dateTime={pedido.data}>{formatarData(pedido.data)}</time>
                                 <p>{pedido.alimentos.map(({ nome }) => nome).join(', ')}</p>
                             </li>
