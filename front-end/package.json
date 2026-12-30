@@ -47,5 +47,8 @@
   "devDependencies": {
     "tailwindcss": "^3.4.17",
     "typescript": "^4.9.5"
+  },
+  "overrides": {
+    "webpack": "5.111.1"
   }
 }
