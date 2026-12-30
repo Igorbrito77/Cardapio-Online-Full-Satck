@@ -1,54 +1,124 @@
-/* @tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
-} */
-
-
-@import url('https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap');
-
-/* Só os papéis que as mensagens usam. A paleta completa vem com o redesign. */
+/* Papéis de cor. As telas usam só estes nomes; o check.sh recusa cor escrita direto nos componentes. */
 :root {
-    --texto: #333;
-    --texto-suave: #5f5f6b;
-    --superficie: #fff;
-    --borda: #dcdce6;
-    --perigo: #b3261e;
+    --texto: #2B1D12;
+    --texto-suave: #6A5747;
+    --sobre-escuro: #FFFFFF; /* texto sobre --principal e --cabecalho */
+    --fundo: #FBF6EC;
+    --superficie: #FFFFFF;
+    --borda: #E8DDCB; /* divisória e cartão; campo usa --borda-campo, que tem contraste de contorno */
+    --borda-campo: #8C7560;
+    --principal: #8A4B14;
+    --principal-forte: #6B380D;
+    --principal-suave: #F8E7C6;
+    --cabecalho: #2B1D12;
+    --destaque: #E5A938;
+    --perigo: #B3261E;
+    --foco: #1D5FBF;
+    --sombra: 0 1px 4px rgba(43, 29, 18, 0.12);
+    --sombra-forte: 0 4px 20px rgba(43, 29, 18, 0.24);
+    --cortina: rgba(43, 29, 18, 0.6); /* escurece a página atrás de uma janela */
 }
 
-*{
-    margin : 0;
+* {
+    margin: 0;
     padding: 0;
-    outline: 0;
     box-sizing: border-box;
 }
 
-body{
+body {
+    background: var(--fundo);
+    color: var(--texto);
     font-family: 'Quicksand', sans-serif;
-    background: #F8F8F8	;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
 }
 
-input, button, textarea, table, th, td, button {
-   font-family: 'Quicksand', sans-serif;
+button, input {
+    color: inherit;
+    font: inherit;
 }
 
-button{
+button {
     cursor: pointer;
 }
 
+button:disabled {
+    cursor: progress;
+}
+
+a {
+    color: var(--principal);
+}
+
+:focus-visible {
+    outline: 3px solid var(--foco);
+    outline-offset: 2px;
+}
+
+.pagina {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+}
+
+.pagina h1 {
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+/* A ação que a tela quer que a pessoa faça: uma por vez. */
+.botao-principal, .botao-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 8px 24px;
+    border: 2px solid var(--principal);
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.botao-principal {
+    background: var(--principal);
+    color: var(--sobre-escuro);
+}
+
+.botao-principal:hover, .botao-principal:disabled {
+    border-color: var(--principal-forte);
+    background: var(--principal-forte);
+}
+
+.botao-secundario {
+    background: transparent;
+    color: var(--principal);
+}
+
+.botao-secundario:hover {
+    background: var(--principal-suave);
+}
+
+@media (min-width: 768px) {
+    .pagina {
+        padding: 32px 32px 64px;
+    }
+
+    .pagina h1 {
+        font-size: 36px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}
+
+/* Das telas ainda não refeitas. */
 form input{
     width: 100%;
     height: 60px;
@@ -56,16 +126,6 @@ form input{
     border: 1px solid #dcdce6;
     border-radius: 8px;
     padding: 0 24px;
-}
-
-form textarea{
-    width: 100%;
-    min-height: 140px;
-    color: #333;
-    border: 1px solid #dcdce6;
-    border-radius: 8px;
-    padding: 0 24px;
-    line-height: 24px;
 }
 
 .button{
@@ -89,25 +149,6 @@ form textarea{
     filter: brightness(90%);
 }
 
-
-.back-link{
-    display: flex;
-    align-items: center;
-    margin-top: 40px;
-    color: #41414d;
-    font-size: 18px;
-    text-decoration: none;
-    font-weight: 500;
-    transition: opacity 0.2s;
-}
-
-.back-link svg{
-    margin-right: 8px;
-}
-
-.back-link:hover{
-    opacity: 0.8;
-}
 
 .botao-novo-pedido-2 {
   background-color: green;

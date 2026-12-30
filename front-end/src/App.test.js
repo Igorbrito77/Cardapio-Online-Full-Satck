@@ -93,7 +93,7 @@ test('CA08: sair encerra a sessão na API e volta ao login, sem aviso', async ()
     const chamadas = simularApi({ ...logado, 'delete sessao': ok('', 204) });
     abrir('/pedidos');
     userEvent.click(await screen.findByRole('button', { name: 'Igor' }));
-    userEvent.click(screen.getByRole('button', { name: 'Logout' }));
+    userEvent.click(screen.getByRole('button', { name: 'Sair' }));
 
     expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
@@ -104,7 +104,7 @@ test('enquanto sai, o botão fica desabilitado e só vai uma chamada', async () 
     const chamadas = simularApi({ ...logado, 'delete sessao': new Promise(() => {}) });
     abrir('/pedidos');
     userEvent.click(await screen.findByRole('button', { name: 'Igor' }));
-    userEvent.dblClick(screen.getByRole('button', { name: 'Logout' }));
+    userEvent.dblClick(screen.getByRole('button', { name: 'Sair' }));
 
     expect(await screen.findByRole('button', { name: 'Saindo...' })).toBeDisabled();
     expect(chamadas.filter(({ rota }) => rota === 'delete sessao')).toHaveLength(1);
@@ -114,10 +114,24 @@ test('CA08: se a API não encerrar a sessão, a tela não diz que saiu', async (
     simularApi({ ...logado, 'delete sessao': semResposta });
     abrir('/pedidos');
     userEvent.click(await screen.findByRole('button', { name: 'Igor' }));
-    userEvent.click(screen.getByRole('button', { name: 'Logout' }));
+    userEvent.click(screen.getByRole('button', { name: 'Sair' }));
 
     expect(await screen.findByText(/Sua sessão continua aberta/)).toBeInTheDocument();
     expect(window.location.pathname).toBe('/pedidos');
+});
+
+test('002 CA06: o logo leva aos pedidos, e o menu fecha com Esc', async () => {
+    simularApi(logado);
+    abrir('/lista');
+    const nome = await screen.findByRole('button', { name: 'Igor' });
+    userEvent.click(nome);
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    userEvent.keyboard('{esc}');
+    expect(screen.queryByRole('button', { name: 'Sair' })).not.toBeInTheDocument();
+    expect(nome).toHaveFocus();
+
+    userEvent.click(screen.getByRole('link', { name: 'Cardápio Diário' }));
+    expect(await screen.findByRole('heading', { name: /Pedidos anteriores/ })).toBeInTheDocument();
 });
 
 test('CA09: sessão vencida durante o uso leva ao login com o aviso', async () => {

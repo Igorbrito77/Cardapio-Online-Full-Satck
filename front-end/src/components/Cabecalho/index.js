@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { FiUser } from 'react-icons/fi';
+import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FiLogOut, FiUser } from 'react-icons/fi';
 
-import logoImg from '../../assets/castor.png';
+import rostoImg from '../../assets/castor-rosto.png';
 
 import './styles.css'
 import { useSessao } from '../../sessao';
@@ -12,6 +13,7 @@ function Cabecalho() {
     const [aberto, setAberto] = useState(false);
     const [saida, setSaida] = useState('parada'); // 'parada', 'saindo' ou 'falhou'
     const saindo = saida === 'saindo';
+    const botao = useRef(null);
 
     async function logout() {
         setSaida('saindo');
@@ -26,31 +28,48 @@ function Cabecalho() {
         }
     }
 
+    // Enquanto sai, o menu fica aberto, porque é nele que aparece "Saindo...".
+    function aoPerderFoco(evento) {
+        if (!saindo && !evento.currentTarget.contains(evento.relatedTarget)) setAberto(false);
+    }
+
+    function aoTeclar(evento) {
+        if (evento.key !== 'Escape' || !aberto || saindo) return;
+        setAberto(false);
+        botao.current.focus();
+    }
+
     return (
         <>
-            <div className="cabecalho">
-                <header style={{ display: 'flex', justifyContent: 'flex-end', padding: '16px' }}>
+            <header className="cabecalho">
+                <div className="cabecalho-conteudo">
+                    <Link className="marca" to="/pedidos">
+                        <img src={rostoImg} alt="" />
+                        <span>Cardápio Diário</span>
+                    </Link>
 
-                    <img id="logo" src={logoImg} alt="Cardápio Diário" />
-
-                    <div className="usuario-menu">
-                        <button className="botao-usuario" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
-                            <span className="icone-usuario"></span>
+                    <div className="usuario-menu" onBlur={aoPerderFoco} onKeyDown={aoTeclar}>
+                        <button
+                            ref={botao}
+                            className="botao-usuario"
+                            aria-expanded={aberto}
+                            onClick={() => setAberto(!aberto)}
+                        >
                             <FiUser aria-hidden="true" />
-                            <strong>{nome}</strong>
+                            <span>{nome}</span>
                         </button>
 
                         {aberto && (
                             <div className="menu-dropdown">
-                                <button className="opcao-dropdown" onClick={logout} disabled={saindo}>
-                                    {saindo ? 'Saindo...' : 'Logout'}
+                                <button onClick={logout} disabled={saindo}>
+                                    <FiLogOut aria-hidden="true" />
+                                    {saindo ? 'Saindo...' : 'Sair'}
                                 </button>
                             </div>
                         )}
                     </div>
-
-                </header>
-            </div>
+                </div>
+            </header>
 
             {saida === 'falhou' && (
                 <Aviso tipo="erro" acao="Tentar de novo" aoAgir={logout}>

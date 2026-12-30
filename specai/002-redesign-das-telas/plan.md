@@ -30,12 +30,12 @@ Branch `feature/002-redesign-das-telas`, com um commit por fase. O primeiro leva
 ### Fase 1: Base visual e cabeçalho
 > Atende: RN02, RN03, RN04, RN05, RN06, BT02, BT06
 
-- [ ] `src/index.css`: tokens da spec, botões, foco visível e `prefers-reduced-motion`. Saem `outline: 0`, a fonte Roboto e as regras sem uso
-- [ ] `Aviso` e `Cabecalho`: tokens, logo inteiro que leva aos pedidos, nome longo cortado com reticências e "Sair" no lugar de "Logout"
-- [ ] `public/index.html` e `manifest.json`: `lang="pt-BR"`, descrição, cores e ícones feitos a partir do castor
-- [ ] Remover as 15 imagens sem uso de `src/assets/`, `src/App.css` e `src/logo.svg`, depois de conferir de novo que nada os usa
-- [ ] Testes: logo leva aos pedidos; os de sair passam a procurar "Sair"
-- [ ] `./scripts/check.sh front` verde e cabeçalho conferido em 320 e 1280 px
+- [x] `src/index.css`: tokens da spec, botões, foco visível e `prefers-reduced-motion`. Saem `outline: 0`, a fonte Roboto e as regras sem uso
+- [x] `Aviso` e `Cabecalho`: tokens, logo inteiro que leva aos pedidos, nome longo cortado com reticências e "Sair" no lugar de "Logout"
+- [x] `public/index.html` e `manifest.json`: `lang="pt-BR"`, descrição, cores e ícones feitos a partir do castor
+- [x] Remover as 15 imagens sem uso de `src/assets/`, `src/App.css` e `src/logo.svg`, depois de conferir de novo que nada os usa
+- [x] Testes: logo leva aos pedidos; os de sair passam a procurar "Sair"
+- [x] `./scripts/check.sh front` verde e cabeçalho conferido em 320 e 1280 px
 
 ### Fase 2: Login e pedidos anteriores
 > Atende: RN01, RN07, RN08, RN09, RN18, RN19
