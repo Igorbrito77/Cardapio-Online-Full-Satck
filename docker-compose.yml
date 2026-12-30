@@ -16,6 +16,25 @@ services:
         # copy the sql script to fill tables
         - ./api/sql/fill_tables.sql:/docker-entrypoint-initdb.d/fill_tables.sql
 
+  # Banco descartável dos testes, na memória. Só sobe com o perfil "teste", pelo scripts/check.sh.
+  db-teste:
+    image: postgres:16
+    profiles: ['teste']
+    environment:
+      POSTGRES_USER: meuusuario
+      POSTGRES_PASSWORD: minhasecreta
+      POSTGRES_DB: banco_teste
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./api/sql/create_tables.sql:/docker-entrypoint-initdb.d/create_tables.sql:ro
+      - ./api/sql/fill_tables.sql:/docker-entrypoint-initdb.d/fill_tables.sql:ro
+    healthcheck:
+      # Pelo endereço, e não pelo socket: durante a criação do banco, só o socket responde.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'meuusuario', '-d', 'banco_teste']
+      interval: 1s
+      retries: 30
+
   api:
     build:
       context: ./api
@@ -25,10 +44,11 @@ services:
       - "3077:3077"
     environment:
       DB_HOST: db
-      DB_PORT: 5440
+      DB_PORT: 5432 # a porta de dentro da rede do compose; 5440 é a de fora
       DB_USER: meuusuario
       DB_PASSWORD: minhasecreta
       DB_NAME: banco_projeto_nest 
+      FRONT_ORIGEM: http://localhost:3000
     depends_on:
       - db
     volumes:

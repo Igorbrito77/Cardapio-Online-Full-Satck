@@ -22,4 +22,4 @@ async function bootstrap() {
 
   await app.listen(3077);
 }
-bootstrap();
+void bootstrap();

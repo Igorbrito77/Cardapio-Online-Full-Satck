@@ -42,7 +42,5 @@ Correção pequena, ajuste de texto ou de estilo não precisa de spec: faça e v
 
 ## Linha de base do check.sh (29/12/2026)
 Já falhavam antes desta estrutura. Não piore, e apague a linha quando corrigir.
-- `api-tipos`: `app.controller.spec.ts` testa arquivos que não existem mais.
-- `api-lint`: 255 erros, 221 deles de correção automática.
-- `api-testes`: 7 de 7 arquivos falham. São os gerados pelo Nest, sem as dependências simuladas.
+- `api-testes`: os 4 arquivos de `users` e `pedido` falham. São os gerados pelo Nest, sem as dependências simuladas.
 - `front-testes`: o Jest 27 do Create React App não encontra `react-router/dom`, e o teste ainda é o de exemplo.

@@ -3,7 +3,6 @@ import {
   Get,
   Post,
   Body,
-  Put,
   Param,
   ParseIntPipe,
 } from '@nestjs/common';

@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { getRepository, Repository, Transaction, EntityManager } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { Pedido } from './entities/pedido.entity';
 import { CreatePedidoDto } from './dto/create-pedido.dto';
 import { PedidoAlimento } from './entities/pedido-alimento.entity';
-import { Alimento } from 'src/alimento/entities/alimento.entity';
+import { Alimento } from '../alimento/entities/alimento.entity';
 
 @Injectable()
 export class PedidoService {

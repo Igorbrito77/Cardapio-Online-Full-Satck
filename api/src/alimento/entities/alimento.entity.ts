@@ -18,7 +18,7 @@ export class Alimento {
   @Column({ nullable: false })
   url: string;
 
-  @ManyToOne((type) => Categoria, (categoria) => categoria.id)
+  @ManyToOne(() => Categoria, (categoria) => categoria.id)
   @JoinColumn({ name: 'categoria_id' })
   categoria: Categoria;
 

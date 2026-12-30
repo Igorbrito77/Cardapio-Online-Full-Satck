@@ -1,18 +1,10 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Put,
-  Param,
-  ParseIntPipe,
-} from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { AlimentoService } from './alimento.service';
-import { ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 @Controller('alimento')
 export class AlimentoController {
-  constructor(private readonly usersService: AlimentoService) {}
+  constructor(private readonly alimentoService: AlimentoService) {}
 
   @Get()
   @ApiOperation({ summary: 'Listar todos os alimentos' })
@@ -21,6 +13,6 @@ export class AlimentoController {
     description: 'Lista de alimentos retornada com sucesso.',
   })
   async findAll() {
-    return await this.usersService.findAll();
+    return await this.alimentoService.findAll();
   }
 }

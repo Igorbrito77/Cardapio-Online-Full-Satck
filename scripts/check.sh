@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Verificação completa, em container: tipos, lint, build e testes. As etapas rodam em paralelo.
 # Uso: ./scripts/check.sh [api|front]
-# O e2e da API fica de fora: ele usaria o banco de desenvolvimento, porque ainda não há um de teste.
+# O e2e da API usa o serviço db-teste, um banco na memória que sobe e some aqui. O de desenvolvimento não é tocado.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -11,20 +11,29 @@ case "$alvo" in tudo | api | front) ;; *) echo "Uso: $0 [api|front]" >&2; exit 2
 docker compose config -q 2>/dev/null || { docker compose config -q; exit 1; }
 
 logs=$(mktemp -d)
-trap 'rm -rf "$logs"' EXIT
+ao_sair() {
+  rm -rf "$logs"
+  [ "$alvo" = front ] || docker compose --profile teste rm -sf db-teste >/dev/null 2>&1
+}
+trap ao_sair EXIT
 nomes=()
 pids=()
 
-etapa() { # etapa <nome> <serviço> <comando>
-  docker compose run --rm -T --no-deps -e CI=true "$2" sh -c "$3" >"$logs/$1" 2>&1 </dev/null &
-  nomes+=("$1")
+etapa() { # etapa <nome> <serviço> <comando> [opções do docker compose run]
+  local nome="$1" servico="$2" comando="$3"
+  shift 3
+  docker compose run --rm -T --no-deps -e CI=true "$@" "$servico" sh -c "$comando" >"$logs/$nome" 2>&1 </dev/null &
+  nomes+=("$nome")
   pids+=($!)
 }
 
 if [ "$alvo" != front ]; then
+  docker compose --profile teste up -d --wait db-teste >"$logs/db-teste" 2>&1 ||
+    { cat "$logs/db-teste" >&2; echo "O banco de teste não subiu" >&2; exit 1; }
   etapa api-tipos api "npx tsc --noEmit --incremental false"
-  etapa api-lint api 'npx eslint "src/**/*.ts"' # sem o --fix do "npm run lint", que altera arquivos
+  etapa api-lint api 'npx eslint "{src,test}/**/*.ts"' # sem o --fix do "npm run lint", que altera arquivos
   etapa api-testes api "npm test"
+  etapa api-e2e api "npm run test:e2e" -e DB_HOST=db-teste -e DB_NAME=banco_teste
 fi
 if [ "$alvo" != api ]; then
   etapa front-lint manager "npx eslint --ext .js,.jsx --max-warnings 0 src"

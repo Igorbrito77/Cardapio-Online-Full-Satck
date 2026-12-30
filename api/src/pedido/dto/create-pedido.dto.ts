@@ -1,14 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import {
-  IsNumber,
-  ValidateNested,
-  IsArray,
-  IsString,
-  IsInt,
-  IsOptional,
-  ArrayMinSize,
-} from 'class-validator';
+import { IsArray, IsInt } from 'class-validator';
 
 export class CreatePedidoDto {
   @ApiProperty({ type: Number })

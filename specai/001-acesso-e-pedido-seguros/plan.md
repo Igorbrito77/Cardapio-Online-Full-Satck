@@ -78,16 +78,16 @@ As rotas continuam as mesmas: `/`, `/pedidos` e `/lista`.
 ### Fase 1: Base de testes da API
 > Atende: BT03, BT04 e parte de BT01 e BT02
 
-- [ ] `api/package.json` e `package-lock.json`: entra o `class-transformer`, e o `class-validator` volta ao lockfile. Testado: nenhuma outra versão muda, e `npm ci` passa
-- [ ] Formatação automática da API em um commit só dela, sem outra mudança junto, para não esconder o resto no diff
-- [ ] Os 36 erros de lint que sobram, quase todos imports sem uso, corrigidos à mão. Sai `alimento/dto/create-user.dto.ts`, que nada usa
-- [ ] `src/app.module.ts`: conexão por `DB_*` (D6) e log sem consultas (D8)
-- [ ] `docker-compose.yml`: `DB_PORT` 5432, `FRONT_ORIGEM` e o serviço `db-teste` (D7)
-- [ ] `test/apoio.ts`: sobe a aplicação igual à real e recusa outro banco que não o `db-teste`
-- [ ] `scripts/check.sh`: etapa `api-e2e`, que sobe e remove o `db-teste`; o lint passa a incluir `test/`
-- [ ] Imports `src/...` viram relativos, para o Jest encontrar
-- [ ] Testes: `GET /alimento` devolve os 16 itens com categoria. Sai `app.controller.spec.ts`, que testa arquivos inexistentes, e os de `alimento` são reescritos
-- [ ] `./scripts/check.sh` com `api-tipos`, `api-lint` e `api-e2e` verdes. Seguem na linha de base só os testes de `users`, `pedido` e do front
+- [x] `api/package.json` e `package-lock.json`: entra o `class-transformer`, e o `class-validator` volta ao lockfile. Testado: nenhuma outra versão muda, e `npm ci` passa
+- [x] Formatação automática da API em um commit só dela, sem outra mudança junto, para não esconder o resto no diff
+- [x] Os 36 erros de lint que sobram, quase todos imports sem uso, corrigidos à mão. Sai `alimento/dto/create-user.dto.ts`, que nada usa
+- [x] `src/app.module.ts`: conexão por `DB_*` (D6) e log sem consultas (D8)
+- [x] `docker-compose.yml`: `DB_PORT` 5432, `FRONT_ORIGEM` e o serviço `db-teste` (D7)
+- [x] `test/apoio.ts`: sobe a aplicação igual à real e recusa outro banco que não o `db-teste`
+- [x] `scripts/check.sh`: etapa `api-e2e`, que sobe e remove o `db-teste`; o lint passa a incluir `test/`
+- [x] Imports `src/...` viram relativos, para o Jest encontrar
+- [x] Testes: `GET /alimento` devolve os 16 itens com categoria. Sai `app.controller.spec.ts`, que testa arquivos inexistentes, e os de `alimento` são reescritos
+- [x] `./scripts/check.sh` com `api-tipos`, `api-lint` e `api-e2e` verdes. Seguem na linha de base só os testes de `users`, `pedido` e do front
 
 ### Fase 2: Login e sessão na API
 > Atende: RN01, RN02, RN03, RN04, RN05, RN07, RN08, RN09, RN10, RN11, RN12, RN19

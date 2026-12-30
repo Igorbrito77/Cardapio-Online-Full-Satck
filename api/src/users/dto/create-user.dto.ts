@@ -1,14 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import {
-  IsNumber,
-  ValidateNested,
-  IsArray,
-  IsString,
-  IsInt,
-  IsOptional,
-  ArrayMinSize,
-} from 'class-validator';
+import { IsString } from 'class-validator';
 
 export class CreateUserDto {
   @ApiProperty({ type: String })
