@@ -9,15 +9,14 @@ import { PedidoModule } from './pedido/pedido.module';
 import { Pedido } from './pedido/entities/pedido.entity';
 import { PedidoAlimento } from './pedido/entities/pedido-alimento.entity';
 
-  // const DB_HOST = 'db';
-  //   const DB_PORT = '5432';
-  //   const DB_USER = 'meuusuario';
-  //   const DB_PASSWORD = 'minhasecreta';
-  //   const DB_NAME = 'meubanco';
-
+// const DB_HOST = 'db';
+//   const DB_PORT = '5432';
+//   const DB_USER = 'meuusuario';
+//   const DB_PASSWORD = 'minhasecreta';
+//   const DB_NAME = 'meubanco';
 
 @Module({
-imports: [
+  imports: [
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: 'db', // ou 'db' se for via Docker Compose
@@ -29,8 +28,11 @@ imports: [
       synchronize: false, // só em dev!
       logging: true,
     }),
-    AlimentoModule, PedidoModule, UsersModule
-  ],  controllers: [],
+    AlimentoModule,
+    PedidoModule,
+    UsersModule,
+  ],
+  controllers: [],
   providers: [],
 })
 export class AppModule {}

@@ -1,7 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 
-@Entity('usuario', { schema: "public" })
-
+@Entity('usuario', { schema: 'public' })
 export class User {
   @PrimaryGeneratedColumn()
   id: number;

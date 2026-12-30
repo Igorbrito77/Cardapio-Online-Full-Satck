@@ -13,7 +13,6 @@ export class UsersService {
   ) {}
 
   findAll(): Promise<User[]> {
-
     return this.userRepository.find();
   }
 
@@ -22,23 +21,19 @@ export class UsersService {
     return await this.userRepository.save(user);
   }
 
-  async edit(id: number, userDto: CreateUserDto){
-
-
+  async edit(id: number, userDto: CreateUserDto) {
     await this.userRepository
-        .createQueryBuilder()
-        .update(User)
-        .set({ 
-                nome: userDto.nome,
-                email: userDto.email,
-        })
-        .where('id = :id', { id})
-        .execute();
-
+      .createQueryBuilder()
+      .update(User)
+      .set({
+        nome: userDto.nome,
+        email: userDto.email,
+      })
+      .where('id = :id', { id })
+      .execute();
   }
 
   async login(loginDto: LoginDto): Promise<User> {
-
     const user = await this.userRepository.findOne({
       where: {
         email: loginDto.email,
@@ -49,10 +44,7 @@ export class UsersService {
     if (!user) {
       throw new Error('Invalid credentials');
     }
-    
+
     return user;
-  
   }
-
-
 }

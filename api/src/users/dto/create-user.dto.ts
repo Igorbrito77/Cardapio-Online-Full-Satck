@@ -1,17 +1,16 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import {
-    IsNumber,
-    ValidateNested,
-    IsArray,
-    IsString,
-    IsInt,
-    IsOptional,
-    ArrayMinSize,
+  IsNumber,
+  ValidateNested,
+  IsArray,
+  IsString,
+  IsInt,
+  IsOptional,
+  ArrayMinSize,
 } from 'class-validator';
 
 export class CreateUserDto {
-
   @ApiProperty({ type: String })
   @IsString()
   nome: string;
@@ -19,5 +18,4 @@ export class CreateUserDto {
   @ApiProperty({ type: String })
   @IsString()
   email: string;
-
 }

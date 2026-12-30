@@ -11,12 +11,16 @@ export class AlimentoService {
   ) {}
 
   async findAll(): Promise<Alimento[]> {
-
-    return await this.alimentoRepository.createQueryBuilder('alimento')
-                                        .select(['alimento.id as id', 'alimento.nome as nome', 'alimento.url as foto_url', 'categoria.id as categoria_id', 
-                                                'categoria.nome as categoria'])
-                                        .leftJoinAndSelect('alimento.categoria', 'categoria')
-                                        .getRawMany();
+    return await this.alimentoRepository
+      .createQueryBuilder('alimento')
+      .select([
+        'alimento.id as id',
+        'alimento.nome as nome',
+        'alimento.url as foto_url',
+        'categoria.id as categoria_id',
+        'categoria.nome as categoria',
+      ])
+      .leftJoinAndSelect('alimento.categoria', 'categoria')
+      .getRawMany();
   }
-
 }

@@ -1,11 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import {
-    IsString
-} from 'class-validator';
+import { IsString } from 'class-validator';
 
 export class LoginDto {
-
   @ApiProperty({ type: String })
   @IsString()
   email: string;
@@ -13,5 +10,4 @@ export class LoginDto {
   @ApiProperty({ type: String })
   @IsString()
   senha: string;
-
 }

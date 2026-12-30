@@ -5,7 +5,6 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-
   const config = new DocumentBuilder()
     .setTitle('Cardápio Diário API')
     .setDescription('API para gerenciar pedidos de refeições')
@@ -18,7 +17,7 @@ async function bootstrap() {
   app.enableCors({
     origin: '*', // Permite todas as origens
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // Permite todos os métodos HTTP
-    allowedHeaders: 'Content-Type, Accept', // Permite os cabeçalhos especificados    
+    allowedHeaders: 'Content-Type, Accept', // Permite os cabeçalhos especificados
   });
 
   await app.listen(3077);
