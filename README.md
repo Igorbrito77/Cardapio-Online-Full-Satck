@@ -6,10 +6,21 @@ Este é um projeto **Full Stack** desenvolvido para gerenciar pedidos de refeiç
 
 Atualmente, é uma aplicação pequena, desenvolvida apenas para integrar front-end, back-end e banco de dados. No futuro, o sistema poderá receber novas funcionalidades e recursos mais complexos.
 
-<img src="/front-end/public/prints_readme/tela1.png">
-<img src="/front-end/public/prints_readme/tela6.png">
-<img src="/front-end/public/prints_readme/tela7.png">
-<img src="/front-end/public/prints_readme/tela_api.png">
+### Entrar
+<img src="/front-end/public/prints_readme/tela1.png" alt="Tela de login, com o castor cozinheiro ao lado do formulário">
+
+### Montar o pedido
+<img src="/front-end/public/prints_readme/tela4.png" alt="Cardápio em cartões com foto, com cinco itens escolhidos e o resumo ao lado">
+<img src="/front-end/public/prints_readme/tela5.png" alt="Janela que confirma os itens antes de enviar o pedido">
+
+### Pedidos anteriores
+<img src="/front-end/public/prints_readme/tela2.png" alt="Lista de pedidos com número, data e itens">
+
+### No celular
+<img src="/front-end/public/prints_readme/tela6.png" width="300" alt="Cardápio em duas colunas, com a barra do resumo embaixo"> <img src="/front-end/public/prints_readme/tela7.png" width="300" alt="Pedidos anteriores em cartões">
+
+### API
+<img src="/front-end/public/prints_readme/tela_api.png" alt="Swagger com os endpoints da API">
 
 ---
 
@@ -99,7 +110,7 @@ Ainda não há tela de cadastro, então o usuário é criado direto no banco. O 
 
 ### Verificar o projeto
 
-Confere tipos, lint, build e testes, tudo em container. Os testes usam um banco próprio, sem tocar no seu:
+Confere tipos, lint, cores, build e testes, tudo em container. Os testes usam um banco próprio, sem tocar no seu:
 
 ```bash
 ./scripts/check.sh

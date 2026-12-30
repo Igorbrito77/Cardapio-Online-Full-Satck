@@ -15,6 +15,9 @@ description: >-
 - Quem está logado vem de `useSessao()`, em `src/sessao/`. Tela que exige login fica dentro de `RotaPrivada`,
   que confere a sessão a cada troca de tela e quando a janela volta ao foco.
 - Sessão vencida é tratada uma vez, em `api.js`, que leva ao login. A tela não precisa conferir 401.
+- A mesma pessoa é reconhecida pelo `id` que a API devolve, nunca pelo nome, que se repete.
+- Escolha do cardápio que sobrevive à sessão vencida: `lerEscolhaGuardada` e `anotarEscolha`, de `useSessao()`. Fica só na
+  memória, e some ao sair, ao trocar de usuário ou ao recarregar a página.
 - Mensagem na tela: componente `Aviso`.
 - Aparência e textos de interface: skill `visual`.
 

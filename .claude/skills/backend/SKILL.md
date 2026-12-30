@@ -40,6 +40,7 @@ O esquema muda por migration do TypeORM. `api/sql/*.sql` é o ponto de partida, 
    Altere a entity junto. Entity nova também entra em `opcoes.ts`.
 2. As pendentes rodam quando a API sobe, inclusive quando o modo de desenvolvimento recarrega ao salvar. Com a API de pé,
    registrar a classe já altera o banco: pare a API, faça backup, mostre a migration ao dev e só então suba.
+   Classe não registrada não roda, e o arquivo sozinho não avisa: o e2e de `test/migracao.e2e-spec.ts` é que acusa.
 3. Migration já aplicada NUNCA é editada: a correção vai em outra.
 4. O Postgres não cria índice para chave estrangeira, e hoje nenhuma tem: avalie ao criar consulta por ela.
 
@@ -47,6 +48,7 @@ O esquema muda por migration do TypeORM. `api/sql/*.sql` é o ponto de partida, 
 - `*.spec.ts`, ao lado do arquivo, testa sem banco. `api/test/*.e2e-spec.ts` testa a API inteira, no serviço `db-teste`,
   um Postgres na memória que o `check.sh` sobe e apaga.
 - O e2e só roda por `./scripts/check.sh api`. Fora do `db-teste` ele para antes de abrir a conexão, porque grava e apaga.
+- No e2e, `subirApi` aplica as migrations antes dos testes: `alimento.url` já é `/fotos/<nome>.jpg`, servida pelo front.
 - `test/apoio.ts` tem `subirApi`, `entrar`, que devolve o cookie, e `limparPedidosESessoes`.
 
 ## Pendências conhecidas

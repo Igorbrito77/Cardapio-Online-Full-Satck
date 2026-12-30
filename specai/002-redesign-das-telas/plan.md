@@ -66,23 +66,23 @@ Branch `feature/002-redesign-das-telas`, com um commit por fase. O primeiro leva
 ### Fase 5: Fotos
 > Atende: RN13, BT05
 
-- [ ] Escolher as 16 fotos, só com licença CC0, domínio público ou CC BY; cortar em 4:3 e reduzir
-- [ ] **Parada:** mostrar as 16 a você, com autor e licença, antes de gravar no banco
-- [ ] `front-end/public/fotos/CREDITOS.md`, com autor, origem e licença de cada uma, e um link discreto "Créditos das fotos" no fim do cardápio, porque a CC BY pede crédito a quem vê
-- [ ] API: ordem em `GET /alimento` (D5) e migration `FotosDoProjeto` (D3), com o serviço `api` parado
-- [ ] Testes: ordem da lista; migration troca os 16 endereços, mantém um que foi alterado e desfaz
-- [ ] Backup, migration aplicada ao banco de desenvolvimento e comparação de usuários, pedidos e itens antes e depois
-- [ ] `./scripts/check.sh` verde e as 16 fotos abrindo no navegador
+- [x] Escolher as fotos: 15 das 16, porque o Guaracamp não tem versão livre; só com licença CC0, domínio público ou CC BY; cortar em 4:3 e reduzir
+- [x] **Parada:** mostrar as fotos a você, com autor e licença, antes de gravar no banco
+- [x] `front-end/public/fotos/creditos.html`, com autor, origem e licença de cada uma, e um link discreto "Créditos das fotos" no fim do cardápio, porque a CC BY pede crédito a quem vê
+- [x] API: ordem em `GET /alimento` (D5) e migration `FotosDoProjeto` (D3), com o serviço `api` parado
+- [x] Testes: ordem da lista; migration troca os 16 endereços, mantém um que foi alterado e desfaz
+- [x] Backup, migration aplicada ao banco de desenvolvimento e comparação de usuários, pedidos e itens antes e depois
+- [x] `./scripts/check.sh` verde, 15 fotos abrindo no navegador e o Guaracamp com a imagem substituta
 
 ### Fase 6: Medir e fechar
 > Atende: RN01, RN02, RN03, RN04, RN05, BT01, BT03, BT04, BT07
 
-- [ ] `scripts/check.sh`: etapa `front-cores` (D7)
-- [ ] Medir no Firefox, em um banco descartável: largura, contraste e área de toque de cada tela, inclusive com erro, nome longo e itens escolhidos
-- [ ] Fluxo inteiro só pelo teclado, e com "reduzir movimento" ligado
-- [ ] `README.md`: imagens de tela novas
-- [ ] Skill `visual`: paleta, medidas e componentes; saem as pendências resolvidas. `frontend` e `backend`: o que mudou em sessão e fotos
-- [ ] `./scripts/check.sh` verde
+- [x] `scripts/check.sh`: etapa `front-cores` (D7)
+- [x] Medir no Firefox, em um banco descartável: largura, contraste e área de toque de cada tela, inclusive com erro, nome longo e itens escolhidos
+- [x] Fluxo inteiro só pelo teclado, e com "reduzir movimento" ligado
+- [x] `README.md`: imagens de tela novas
+- [x] Skill `visual`: paleta, medidas e componentes; saem as pendências resolvidas. `frontend` e `backend`: o que mudou em sessão e fotos
+- [x] `./scripts/check.sh` verde
 
 ## Onde cada critério é provado
 | Critério | Teste automático | Navegador |

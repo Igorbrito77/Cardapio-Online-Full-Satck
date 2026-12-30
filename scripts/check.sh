@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verificação completa, em container: tipos, lint, build e testes. As etapas rodam em paralelo.
+# Verificação completa, em container: tipos, lint, cores, build e testes. As etapas rodam em paralelo.
 # Uso: ./scripts/check.sh [api|front]
 # O e2e da API usa o serviço db-teste, um banco na memória que sobe e some aqui. O de desenvolvimento não é tocado.
 set -uo pipefail
@@ -37,6 +37,13 @@ if [ "$alvo" != front ]; then
 fi
 if [ "$alvo" != api ]; then
   etapa front-lint manager "npx eslint --ext .js,.jsx --max-warnings 0 src"
+  # Cor escrita direto no componente: hexadecimal, função ou nome. As telas usam os tokens de src/index.css.
+  etapa front-cores manager '
+    grep -rnEi --include="*.css" --include="*.js" --include="*.jsx" --exclude="*.test.js" \
+      -e "#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})([^0-9a-z_-]|\$)" -e "(rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(" \
+      -e "(color|background|border[a-z-]*|outline|shadow|fill|stroke)[\"]?: *[^;]*\b(white|black|red|green|blue|yellow|orange|gray|grey|brown|gold|pink|purple)\b" \
+      src/components
+    case $? in 0) echo "Cor fixa: use um token de src/index.css"; exit 1 ;; 1) exit 0 ;; *) exit 2 ;; esac'
   etapa front-build manager "BUILD_PATH=/tmp/build npm run build" # fora da pasta montada, para não criar arquivo do root
   etapa front-testes manager "npm test"
 fi
