@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FaCheckCircle } from 'react-icons/fa';
+import { FiX } from 'react-icons/fi';
 
+import './styles.css';
 import api, { lerMensagem } from '../../services/api';
 import Aviso from '../Aviso';
 
@@ -16,11 +19,12 @@ function prenderFoco(evento, janela) {
 }
 
 /**
- * Resumo do pedido sobre a página. `grupos` é `[{ titulo, nomes }]`. Só mostra "Pedido Finalizado!" com a
+ * Resumo do pedido sobre a página. `grupos` é `[{ titulo, nomes }]`. Só diz que finalizou com a
  * confirmação da API em mãos.
  */
 function ConfirmarPedido({ grupos, alimentoIds, aoFechar, aoConcluir }) {
     const [envio, setEnvio] = useState('parado'); // 'parado', 'enviando' ou 'finalizado'
+    const [numero, setNumero] = useState(null);
     const [erro, setErro] = useState(null);
     const janela = useRef(null);
     const enviando = envio === 'enviando';
@@ -58,7 +62,8 @@ function ConfirmarPedido({ grupos, alimentoIds, aoFechar, aoConcluir }) {
         setErro(null);
         setEnvio('enviando');
         try {
-            await api.post('pedido', { alimento_ids: alimentoIds });
+            const { data } = await api.post('pedido', { alimento_ids: alimentoIds });
+            setNumero(data.numero);
             setEnvio('finalizado');
         }
         catch (err) {
@@ -70,25 +75,30 @@ function ConfirmarPedido({ grupos, alimentoIds, aoFechar, aoConcluir }) {
     }
 
     return (
-        <div style={styles.overlay}>
+        <div className="cortina">
             <div
                 ref={janela}
+                className="janela"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="titulo-do-pedido"
                 tabIndex={-1}
-                style={styles.modal}
             >
-                <h2 id="titulo-do-pedido" style={styles.title}>
-                    {envio === 'finalizado' ? 'Pedido Finalizado!' : 'Seu pedido'}
+                {envio === 'finalizado' && <FaCheckCircle className="janela-sucesso" aria-hidden="true" />}
+                <h2 id="titulo-do-pedido">
+                    {envio === 'finalizado' ? `Pedido nº ${numero} finalizado` : 'Confirme seu pedido'}
                 </h2>
 
-                {envio !== 'finalizado' && grupos.map(({ titulo, nomes }) => (
-                    <div key={titulo} style={styles.grupo}>
-                        <h3>{titulo}:</h3>
-                        <p>{nomes.join(', ') || '-'}</p>
-                    </div>
-                ))}
+                {envio !== 'finalizado' && (
+                    <dl>
+                        {grupos.map(({ titulo, nomes }) => (
+                            <React.Fragment key={titulo}>
+                                <dt>{titulo}</dt>
+                                <dd>{nomes.join(', ') || '-'}</dd>
+                            </React.Fragment>
+                        ))}
+                    </dl>
+                )}
 
                 {erro?.texto && <Aviso tipo="erro">{erro.texto}</Aviso>}
                 {erro?.semResposta && (
@@ -98,77 +108,22 @@ function ConfirmarPedido({ grupos, alimentoIds, aoFechar, aoConcluir }) {
                     </Aviso>
                 )}
 
-                <div style={styles.footer}>
-                    {envio === 'finalizado'
-                        ? <button onClick={aoConcluir} style={styles.confirmButton}>OK</button>
-                        : (
-                            <button onClick={confirmar} disabled={enviando} style={styles.confirmButton}>
-                                {enviando ? 'Enviando...' : 'Confirmar'}
-                            </button>
-                        )}
-                </div>
+                {envio === 'finalizado'
+                    ? <button className="botao-principal" onClick={aoConcluir}>Ver meus pedidos</button>
+                    : (
+                        <button className="botao-principal" onClick={confirmar} disabled={enviando}>
+                            {enviando ? 'Enviando...' : 'Confirmar'}
+                        </button>
+                    )}
 
                 {envio !== 'finalizado' && (
-                    <button onClick={fechar} disabled={enviando} aria-label="Fechar" style={styles.closeButton}>
-                        &times;
+                    <button className="janela-fechar" onClick={fechar} disabled={enviando} aria-label="Fechar">
+                        <FiX aria-hidden="true" />
                     </button>
                 )}
             </div>
         </div>
     );
 }
-
-const styles = {
-    overlay: {
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        zIndex: 999,
-    },
-    modal: {
-        position: 'relative',
-        backgroundColor: 'var(--superficie)',
-        padding: '24px',
-        borderRadius: '8px',
-        width: '90%',
-        maxWidth: '400px',
-        maxHeight: '90vh',
-        overflowY: 'auto',
-        boxShadow: '0 2px 10px rgba(0,0,0,0.3)',
-    },
-    title: {
-        fontSize: '35px',
-        marginBottom: '16px',
-    },
-    grupo: {
-        marginBottom: '20px',
-    },
-    footer: {
-        display: 'flex',
-        justifyContent: 'center',
-        marginTop: '16px',
-    },
-    confirmButton: {
-        backgroundColor: 'green',
-        color: '#fff',
-        padding: '8px 16px',
-        border: 'none',
-        borderRadius: '4px',
-        cursor: 'pointer',
-    },
-    closeButton: {
-        position: 'absolute',
-        top: '8px',
-        right: '12px',
-        background: 'none',
-        border: 'none',
-        fontSize: '24px',
-        cursor: 'pointer',
-        color: '#666',
-    },
-};
 
 export default ConfirmarPedido;

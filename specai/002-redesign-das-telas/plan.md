@@ -48,12 +48,12 @@ Branch `feature/002-redesign-das-telas`, com um commit por fase. O primeiro leva
 ### Fase 3: Cardápio, resumo e confirmação
 > Atende: RN01, RN04, RN10, RN11, RN12, RN13, RN14, RN15, RN16, RN17
 
-- [ ] `CartaoAlimento`: cartão inteiro clicável, `aria-pressed`, ícone de marcado e imagem substituta do mesmo tamanho
-- [ ] `PaginaInicial`: grade que se adapta e "Escolha quantos quiser" ou "Escolha até 1" em cada categoria
-- [ ] `ResumoDoPedido` (D2): lista com botão de retirar, quantidade na barra, aviso de nada escolhido perto do botão. Espaço no fim da página para a barra não cobrir o último item nem o que tem foco
-- [ ] `ConfirmarPedido`: tokens no lugar das cores fixas e "Pedido nº 12 finalizado", com o número que a API já devolve
-- [ ] Testes: foto que falha, retirar pelo resumo, nada escolhido, número do pedido, limites por categoria. Os da spec 001 sobre envio, recusa, Esc e Tab continuam
-- [ ] `./scripts/check.sh front` verde e cardápio conferido em 320, 360, 375, 768 e 1280 px, com um nome de 60 letras
+- [x] `CartaoAlimento`: cartão inteiro clicável, `aria-pressed`, ícone de marcado e imagem substituta do mesmo tamanho
+- [x] `PaginaInicial`: grade que se adapta e "Escolha quantos quiser" ou "Escolha até 1" em cada categoria
+- [x] `ResumoDoPedido` (D2): lista com botão de retirar, quantidade na barra, aviso de nada escolhido perto do botão. Espaço no fim da página para a barra não cobrir o último item nem o que tem foco
+- [x] `ConfirmarPedido`: tokens no lugar das cores fixas e "Pedido nº 12 finalizado", com o número que a API já devolve
+- [x] Testes: foto que falha, retirar pelo resumo, nada escolhido, número do pedido, limites por categoria. Os da spec 001 sobre envio, recusa, Esc e Tab continuam
+- [x] `./scripts/check.sh front` verde e cardápio conferido em 320, 360, 375, 768 e 1280 px, com um nome de 60 letras
 
 ### Fase 4: Retomar a escolha
 > Atende: RN20

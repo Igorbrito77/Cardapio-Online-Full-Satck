@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa';
 
 import './styles.css'
 import { useBusca } from '../../services/useBusca';
 import Aviso from '../Aviso';
 import Cabecalho from '../Cabecalho';
+import CartaoAlimento from '../CartaoAlimento';
 import ConfirmarPedido from '../ConfirmarPedido';
+import ResumoDoPedido from '../ResumoDoPedido';
 
 // Na ordem da tela. `nome` é o da categoria na API, que confere de novo o limite de cada uma.
 const CATEGORIAS = [
@@ -33,6 +35,7 @@ function PaginaInicial() {
     const temItens = estado === 'pronto' && !vazio;
 
     const daCategoria = ({ nome }) => alimentos.filter((alimento) => alimento.categoria_nome === nome);
+    const escolhidosDa = (categoria) => daCategoria(categoria).filter(({ id }) => selecionados.includes(id));
 
     function alternar(alimento, categoria) {
         setAvisoVazio(false);
@@ -51,81 +54,71 @@ function PaginaInicial() {
     }
 
     return (
-        <div>
+        <>
             <Cabecalho />
 
-            <div className="pagina-inicial-container">
+            <main className="pagina pagina-cardapio">
+                <Link className="cardapio-voltar" to="/pedidos">
+                    <FaArrowLeft aria-hidden="true" /> Voltar
+                </Link>
+                <h1>Monte sua refeição</h1>
+                <p className="cardapio-data">{dataAtual}</p>
 
-                <button
-                    id="botao_volta"
-                    className="botao-novo-pedido-2"
-                    aria-label="Voltar para os pedidos"
-                    onClick={() => navigate('/pedidos')}
-                >
-                    <span className="icone"></span>
-                    <FaArrowLeft aria-hidden="true" />
-                </button>
+                {estado === 'carregando' && <Aviso>Carregando cardápio...</Aviso>}
+                {estado === 'erro' && (
+                    <Aviso tipo="erro" acao="Tentar de novo" aoAgir={tentar}>
+                        Não foi possível carregar o cardápio.
+                    </Aviso>
+                )}
+                {vazio && <Aviso acao="Tentar de novo" aoAgir={tentar}>O cardápio ainda não tem itens.</Aviso>}
 
-                <h1>Monte sua refeição ({dataAtual})</h1>
+                {temItens && (
+                    <div className="cardapio">
+                        <div>
+                            {CATEGORIAS.map((categoria) => (
+                                <section className="categoria" key={categoria.nome} aria-label={categoria.titulo}>
+                                    <div className="categoria-topo">
+                                        <h2>{categoria.titulo}</h2>
+                                        <p>{categoria.varios ? 'Escolha quantos quiser' : 'Escolha até 1'}</p>
+                                    </div>
+                                    <ul>
+                                        {daCategoria(categoria).map((alimento) => (
+                                            <li key={alimento.id}>
+                                                <CartaoAlimento
+                                                    nome={alimento.nome}
+                                                    foto={alimento.foto_url}
+                                                    selecionado={selecionados.includes(alimento.id)}
+                                                    aoAlternar={() => alternar(alimento, categoria)}
+                                                />
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </section>
+                            ))}
+                        </div>
 
-                {temItens && CATEGORIAS.map((categoria) => (
-                    <React.Fragment key={categoria.nome}>
-                        <h2><u>{categoria.titulo}</u></h2>
-                        <ul>
-                            {daCategoria(categoria).map((alimento) => {
-                                const selecionado = selecionados.includes(alimento.id);
-                                return (
-                                    <li key={alimento.id}>
-                                        <button
-                                            className="button"
-                                            aria-pressed={selecionado}
-                                            onClick={() => alternar(alimento, categoria)}
-                                        >
-                                            <img
-                                                src={alimento.foto_url}
-                                                alt=""
-                                                className={selecionado ? 'img-selecionada' : ''}
-                                            />
-                                            <strong>{alimento.nome}</strong>
-                                        </button>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </React.Fragment>
-                ))}
-
-            </div>
-
-            {estado === 'carregando' && <Aviso>Carregando cardápio...</Aviso>}
-            {estado === 'erro' && (
-                <Aviso tipo="erro" acao="Tentar de novo" aoAgir={tentar}>
-                    Não foi possível carregar o cardápio.
-                </Aviso>
-            )}
-            {vazio && <Aviso acao="Tentar de novo" aoAgir={tentar}>O cardápio ainda não tem itens.</Aviso>}
-            {avisoVazio && <Aviso tipo="erro">Escolha pelo menos um item antes de finalizar.</Aviso>}
-
-            {temItens && (
-                <div className="finalizar-pedido">
-                    <button className="button" onClick={finalizar}>Finalizar Pedido</button>
-                </div>
-            )}
+                        <ResumoDoPedido
+                            itens={CATEGORIAS.flatMap(escolhidosDa)}
+                            aviso={avisoVazio && 'Escolha pelo menos um item antes de finalizar.'}
+                            aoRetirar={({ id }) => setSelecionados((atuais) => atuais.filter((atual) => atual !== id))}
+                            aoFinalizar={finalizar}
+                        />
+                    </div>
+                )}
+            </main>
 
             {confirmando && (
                 <ConfirmarPedido
                     grupos={CATEGORIAS.map((categoria) => ({
                         titulo: categoria.noResumo,
-                        nomes: daCategoria(categoria)
-                            .filter(({ id }) => selecionados.includes(id))
-                            .map(({ nome }) => nome),
+                        nomes: escolhidosDa(categoria).map(({ nome }) => nome),
                     }))}
                     alimentoIds={selecionados}
                     aoFechar={() => setConfirmando(false)}
                     aoConcluir={() => navigate('/pedidos')}
                 />
             )}
-        </div>
+        </>
     );
 }
 

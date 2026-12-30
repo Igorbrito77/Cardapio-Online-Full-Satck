@@ -1,103 +1,75 @@
-.pagina-inicial-container{
-    width: 100%;
-    max-width: 1180px;
-    padding: 0 30px;
-    margin: 32px auto;
+/* Sem espaço no fim: a barra do resumo encosta na borda da janela. */
+.pagina-cardapio {
+    padding-bottom: 0;
 }
 
-.pagina-inicial-container h1{
-    margin-top: 80px;
-    margin-bottom: 24px;
-    color: green;
-    font-size: 3rem;
-    text-align: center;
+.cardapio-voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: none;
 }
 
-.pagina-inicial-container h2{
-    margin-top: 80px;
-    margin-bottom: 24px;
-    color: green;
-    font-size: 2rem;
+.cardapio-voltar:hover {
+    text-decoration: underline;
 }
 
+.cardapio-data {
+    color: var(--texto-suave);
+}
 
-.pagina-inicial-container ul{
+.categoria {
+    margin-top: 32px;
+}
+
+.categoria-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+    margin-bottom: 12px;
+}
+
+.categoria-topo h2 {
+    font-size: 22px;
+}
+
+.categoria-topo p {
+    color: var(--texto-suave);
+}
+
+.categoria ul {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-gap: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 12px;
     list-style: none;
 }
 
-.pagina-inicial-container ul li{
-    background: white;
-    padding: 24px;
-    width: 300px;
-    height: 350px;
-    border-radius: 8px;
-    position: relative;
+@media (min-width: 768px) {
+    .categoria ul {
+        grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+        gap: 16px;
+    }
 }
 
-.pagina-inicial-container ul li img{
-    position: 'absolute';
-    width: 200px;
-    height: 200px;
-    top: 0;
-    margin: 20px;
-}
+@media (min-width: 1024px) {
+    .pagina-cardapio {
+        padding-bottom: 64px;
+    }
 
-.pagina-inicial-container ul li button:hover{
-    opacity: 0.8;
-}
+    .cardapio {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 32px;
+    }
 
-.pagina-inicial-container ul li strong{
-    display: block;
-    margin-bottom: 10px;
-    color: #41414d;
-}
+    .categoria:first-child {
+        margin-top: 0;
+    }
 
-.pagina-inicial-container ul li p + strong{
-    margin-top: px;
-}
-
-.pagina-inicial-container ul li p{
-    color: #1111b6;
-    line-height: 21px;
-    font-size: 16px;
-    
-}
-
-
-.pagina-inicial-container button{
-    background: transparent;    
-    margin-left: 16px;
-    transition: border-color 0s;   
-    font-size: 18px;
-    line-height: 30px;
-    font-weight: 30;
-}
-
-.img-selecionada {
-  border: 5px solid green;
-  border-radius: 8px;
-}
-
-
-#botao_volta {
-    background-color: green;
-    color: white;
-    font-size: 20px;
-    padding: 16px 32px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    transition: background-color 0.3s ease, transform 0.2s ease;
-}
-
-#botao_volta:hover {
-    background-color: #30C912;
-    transform: scale(1.05);
+    .cardapio {
+        margin-top: 32px;
+    }
 }
