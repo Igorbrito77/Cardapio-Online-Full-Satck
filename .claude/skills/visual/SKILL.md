@@ -91,3 +91,8 @@ Não são achado em diff que não toque nelas.
    `CartaoAlimento`. Se a altura da barra mudar, mude o valor junto.
 4. Um clique no fundo, ou um botão que fica desabilitado, tira o foco da janela sobre a página: com `onKeyDown` nela, o
    Esc para de funcionar. Ouça Esc e Tab no `document`, como em `components/ConfirmarPedido`.
+5. `public/fotos/creditos.html` é página estática, fora do bundle: não lê os tokens de `index.css` e repete três
+   hexadecimais iguais a `--fundo`, `--texto` e `--principal`. É a única exceção à invariante 1: se esses tokens mudarem,
+   mude a página junto.
+6. Para medir tela em ambiente descartável: o Docker deste ambiente é snap e não enxerga `/tmp`, então copie os arquivos
+   com `docker cp` e use portas fora de 3000, 3077 e 5440.

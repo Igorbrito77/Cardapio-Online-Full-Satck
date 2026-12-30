@@ -99,9 +99,9 @@ Branch `feature/002-redesign-das-telas`, com um commit por fase. O primeiro leva
 | CA19 | fase 4 | fase 6 |
 
 ## Verificação e colheita
-- [ ] `revisor-aceite`
-- [ ] `revisor-invariantes`
-- [ ] `colhedor`
+- [x] `revisor-aceite`: todos os critérios provados em execução, sem falha
+- [x] `revisor-invariantes`: sem violação; seis ressalvas, quatro corrigidas
+- [x] `colhedor`: armadilhas de fotos estáticas, link para `public/` e escolha esvaziada ao gravar
 
 Ressalvas aceitas:
 - As medidas de tela são feitas no Firefox, com um roteiro fora do repositório. O `check.sh` não vê aparência, exceto cor fixa.

@@ -17,7 +17,9 @@ description: >-
 - Sessão vencida é tratada uma vez, em `api.js`, que leva ao login. A tela não precisa conferir 401.
 - A mesma pessoa é reconhecida pelo `id` que a API devolve, nunca pelo nome, que se repete.
 - Escolha do cardápio que sobrevive à sessão vencida: `lerEscolhaGuardada` e `anotarEscolha`, de `useSessao()`. Fica só na
-  memória, e some ao sair, ao trocar de usuário ou ao recarregar a página.
+  memória, e some ao sair, ao trocar de usuário ou ao recarregar a página. `ConfirmarPedido` a esvazia (`aoGravar`) assim
+  que o `POST /pedido` é confirmado: sem isso, um 401 com a janela de sucesso aberta a devolveria marcada, e um novo
+  "Finalizar" duplicaria o pedido.
 - Mensagem na tela: componente `Aviso`.
 - Aparência e textos de interface: skill `visual`.
 
@@ -52,3 +54,5 @@ Enquanto não forem decididas, siga o que existe: Create React App e CSS por com
    em "Compiling..." quando vários arquivos mudam juntos, até reiniciar. Antes de tirar o `overrides`, repita esse teste.
 6. Abrir o endereço num teste confere a sessão na carga e esconde falha na troca de tela. Teste de sessão vencida navega
    por clique, como o CA09 do "Novo Pedido" em `App.test.js`.
+7. Link para página estática de `public/` recarrega a aplicação e perde o que só está na memória, como a escolha do
+   cardápio. Abra em outra aba (`target="_blank" rel="noopener noreferrer"`), como em `PaginaInicial`.
