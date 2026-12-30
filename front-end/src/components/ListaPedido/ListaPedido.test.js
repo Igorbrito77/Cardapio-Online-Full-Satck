@@ -27,6 +27,11 @@ test('mostra número, data e itens de cada pedido', async () => {
     expect(await screen.findByRole('listitem')).toHaveTextContent('Pedido nº 012/202629/12/2026Arroz, Lasanha');
 });
 
+test('a data é a de Brasília, mesmo com o navegador em outro fuso', async () => {
+    abrir(ok([{ ...pedido, numero: '010/2026', data: '2027-01-01T01:00:00.000Z' }])); // 31/12, 22h
+    expect(await screen.findByText('31/12/2026')).toBeInTheDocument();
+});
+
 test('002 CA17: sem pedidos, mostra um só botão, que leva ao cardápio', async () => {
     abrir(ok([]));
     expect(await screen.findByText('Você ainda não fez pedidos.')).toBeInTheDocument();

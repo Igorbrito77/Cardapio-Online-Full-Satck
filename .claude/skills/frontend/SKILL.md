@@ -22,7 +22,9 @@ description: >-
   que o `POST /pedido` é confirmado: sem isso, um 401 com a janela de sucesso aberta a devolveria marcada, e um novo
   "Finalizar" duplicaria o pedido.
 - Depois de gravar, `mudar`, de `useBusca`, aplica à lista o que a API devolveu.
-- O dia de um pedido vem pronto da API (`de_hoje`, `data` do resumo). A tela não calcula fuso.
+- Se o pedido é de hoje, quem diz é a API (`de_hoje`). Um instante vira data na tela por `formatarDia`, de
+  `src/services/data.js`, sempre em Brasília. A `data` do resumo já é um dia (`2026-12-31`): nela, só reordene o texto,
+  porque `new Date` a lê como meia-noite em UTC, que aqui ainda é a véspera.
 - Mensagem na tela: componente `Aviso`.
 - Aparência e textos de interface: skill `visual`.
 

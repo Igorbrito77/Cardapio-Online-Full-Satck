@@ -43,7 +43,8 @@ O esquema muda por migration do TypeORM. `api/sql/*.sql` é o ponto de partida, 
    usuários, pedidos e itens antes e depois.
    Classe não registrada não roda, e o arquivo sozinho não avisa: o e2e de `test/migracao.e2e-spec.ts` é que acusa.
 3. Migration já aplicada NUNCA é editada: a correção vai em outra.
-4. O Postgres não cria índice para chave estrangeira, e hoje nenhuma tem: avalie ao criar consulta por ela.
+4. O Postgres não cria índice para chave estrangeira. Só há os que alguma migration criou, como os de `pedido` e
+   `pedido_alimento (pedido_id)` em `NumeroPorAno`: confira ao criar consulta por outra.
 
 ## Testes
 - `*.spec.ts`, ao lado do arquivo, testa sem banco. `api/test/*.e2e-spec.ts` testa a API inteira, no serviço `db-teste`,
@@ -79,3 +80,10 @@ Não são achado em diff que não toque nelas; ao tocar, corrija ou pergunte.
    baixo vem primeiro. A ordem decide qual mensagem sai: veja `users/dto/campos.ts`.
 10. O número do pedido sai de `numeracao_pedido`, e essa linha fica travada até o fim da transação. É ela que impede dois
    pedidos simultâneos da mesma pessoa: a conferência de "já pediu hoje" precisa vir depois de pegar o número.
+11. Conferir senha leva cerca de 200 ms, e nesse intervalo ela pode ser trocada, ou a conta, desativada. Quem confere e
+    depois grava condiciona a gravação ao que conferiu, na mesma transação: ver `abrir`, em `sessao.service.ts`, e
+    `trocarSenha`, em `users.service.ts`. Teste de corrida em ordem fixa: "003 RN12", em `test/senha.e2e-spec.ts`.
+12. `MaxLength` não conta os seletores de variação (U+FE0F e U+FE0E), e o `varchar` conta: texto que vai para coluna
+    com limite usa `CabeNaColuna`, de `users/dto/campos.ts`.
+13. `comum/dia.ts` supõe `data` gravada em UTC, e isso vale porque o processo da API roda em UTC: NUNCA defina `TZ` no
+    serviço `api`.

@@ -38,7 +38,7 @@ export class PedidoController {
   @ApiResponse({
     status: 200,
     description:
-      'Do mais recente ao mais antigo. `de_hoje` segue o horário de Brasília.',
+      '[{ id, numero, data, de_hoje, alimentos }], do mais recente ao mais antigo. `numero` já vem escrito, como 007/2026, e `de_hoje` segue o horário de Brasília.',
   })
   @ApiResponse({ status: 401, description: 'Sem sessão, ou sessão vencida.' })
   listar(@UsuarioLogado() usuario: User): Promise<PedidoDoHistorico[]> {

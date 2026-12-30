@@ -172,6 +172,11 @@ describe('Contas (e2e)', () => {
       'O nome tem no máximo 250 caracteres.',
     ],
     [
+      'com nome que só cabe se não contar os caracteres invisíveis',
+      { nome: 'a\uFE0F'.repeat(200), email, senha },
+      'O nome tem no máximo 250 caracteres.',
+    ],
+    [
       'com caractere que o banco não aceita',
       { nome: 'a\u0000', email, senha },
       'O nome é inválido.',

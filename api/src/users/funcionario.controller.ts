@@ -29,6 +29,7 @@ export class FuncionarioController {
   @Get(':id')
   @ApiOperation({ summary: 'Consultar uma conta de funcionário' })
   @ApiResponse({ status: 200, description: '{ id, nome, email, ativo }' })
+  @ApiResponse({ status: 400, description: 'O id é inválido.' })
   @ApiResponse({ status: 404, description: 'Não é conta de funcionário.' })
   buscar(@Param() { id }: IdDoFuncionarioDto): Promise<Funcionario> {
     return this.usersService.buscar(id);

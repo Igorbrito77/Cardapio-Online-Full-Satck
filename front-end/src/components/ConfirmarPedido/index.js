@@ -17,6 +17,7 @@ function ConfirmarPedido({ grupos, alimentoIds, aoGravar, aoFechar, aoConcluir }
     const [erro, setErro] = useState(null);
     const enviando = envio === 'enviando';
     const finalizado = envio === 'finalizado';
+    const encerrado = finalizado || erro?.jaPediu; // confirmar de novo não adianta: o que resta é ver o pedido
 
     async function confirmar() {
         if (enviando) return;
@@ -31,7 +32,10 @@ function ConfirmarPedido({ grupos, alimentoIds, aoGravar, aoFechar, aoConcluir }
         catch (err) {
             setEnvio('parado');
             setErro(err.response
-                ? { texto: lerMensagem(err, 'Não foi possível gravar o pedido. Tente de novo.') }
+                ? {
+                    texto: lerMensagem(err, 'Não foi possível gravar o pedido. Tente de novo.'),
+                    jaPediu: err.response.data?.codigo === 'JA_PEDIU_HOJE', // em outra aba, por exemplo
+                }
                 : { semResposta: true });
         }
     }
@@ -43,7 +47,7 @@ function ConfirmarPedido({ grupos, alimentoIds, aoGravar, aoFechar, aoConcluir }
             etapa={envio}
             travada={enviando} // a resposta ainda vai chegar e precisa ser vista
             semX={finalizado}
-            aoFechar={finalizado ? aoConcluir : aoFechar}
+            aoFechar={encerrado ? aoConcluir : aoFechar}
         >
             {!finalizado && (
                 <dl className="pedido-itens">
@@ -64,7 +68,7 @@ function ConfirmarPedido({ grupos, alimentoIds, aoGravar, aoFechar, aoConcluir }
                 </Aviso>
             )}
 
-            {finalizado
+            {encerrado
                 ? <button className="botao-principal" onClick={aoConcluir}>Ver meus pedidos</button>
                 : (
                     <button className="botao-principal" onClick={confirmar} disabled={enviando}>

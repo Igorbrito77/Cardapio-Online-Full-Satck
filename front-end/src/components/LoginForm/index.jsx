@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 
 import './styles.css';
 import { lerMensagem } from '../../services/api';
+import { useFocoDeVolta } from '../../services/useFocoDeVolta';
 import { useSessao } from '../../sessao';
 import Aviso from '../Aviso';
 import Janela from '../Janela';
@@ -15,6 +16,7 @@ export default function LoginForm() {
     const [email, setEmail] = useState('');
     const [senha, setSenha] = useState('');
     const [enviando, setEnviando] = useState(false);
+    const botao = useFocoDeVolta(enviando);
     const [erro, setErro] = useState(null);
     const [semCadastro, setSemCadastro] = useState(false);
 
@@ -65,7 +67,7 @@ export default function LoginForm() {
                     onChange={(e) => setSenha(e.target.value)}
                 />
 
-                <button className="botao-principal" type="submit" disabled={enviando}>
+                <button ref={botao} className="botao-principal" type="submit" disabled={enviando}>
                     {enviando ? 'Entrando...' : 'Entrar'}
                 </button>
                 <button className="botao-secundario" type="button" onClick={() => setSemCadastro(true)}>

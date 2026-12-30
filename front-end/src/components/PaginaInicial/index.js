@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa';
 
 import './styles.css'
+import { formatarDia } from '../../services/data';
 import { useBusca } from '../../services/useBusca';
 import { useSessao } from '../../sessao';
 import Aviso from '../Aviso';
@@ -31,12 +32,6 @@ function PaginaInicial() {
 
     // Se a sessão vencer aqui, a escolha volta quando o mesmo usuário entrar. Ao sair da tela, ela é esquecida.
     useEffect(() => anotarEscolha(selecionados), [selecionados, anotarEscolha]);
-
-    const dataAtual = new Date().toLocaleDateString('pt-BR', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-    });
 
     const buscas = [cardapio, historico];
     const pronto = buscas.every(({ estado }) => estado === 'pronto');
@@ -76,7 +71,7 @@ function PaginaInicial() {
                     <FaArrowLeft aria-hidden="true" /> Voltar
                 </Link>
                 <h1>Monte sua refeição</h1>
-                <p className="cardapio-data">{dataAtual}</p>
+                <p className="cardapio-data">{formatarDia(new Date())}</p>
 
                 {!pronto && !falhou && <Aviso>Carregando cardápio...</Aviso>}
                 {falhou && (

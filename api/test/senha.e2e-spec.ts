@@ -1,5 +1,6 @@
 import * as request from 'supertest';
 import { DataSource } from 'typeorm';
+import { gerarHash } from '../src/users/senha';
 import { type Api, entrar, restaurarContas, subirApi } from './apoio';
 
 const nova = 'feijoada-1';
@@ -79,5 +80,47 @@ describe('Trocar a própria senha (e2e)', () => {
       senha_nova: nova,
     }).expect(204);
     await entrar(app, 'joao@gmail.com');
+  });
+
+  /**
+   * Troca a senha da Maria por fora e só confirma depois que `acao`, que ainda viu a antiga, chegou à gravação.
+   * Assim a ordem é sempre a mesma, sem depender da velocidade da máquina.
+   */
+  async function trocarDurante(
+    acao: () => request.Test,
+  ): Promise<request.Response> {
+    const outra = banco.createQueryRunner();
+    await outra.startTransaction();
+    try {
+      await outra.query('UPDATE usuario SET senha_hash = $1 WHERE id = 3', [
+        await gerarHash(nova),
+      ]);
+      const resposta = acao().then((recebida) => recebida);
+      await new Promise((resolver) => setTimeout(resolver, 1000));
+      await outra.query('DELETE FROM sessao WHERE usuario_id = 3');
+      await outra.commitTransaction();
+      return await resposta;
+    } finally {
+      await outra.release();
+    }
+  }
+
+  it('003 RN12: login com a senha antiga, durante a troca, não abre sessão', async () => {
+    const resposta = await trocarDurante(() =>
+      api().post('/sessao').send({ email: 'maria@gmail.com', senha: '123' }),
+    );
+    expect(resposta.status).toBe(401);
+    expect(await banco.query('SELECT 1 FROM sessao')).toEqual([]);
+    await entrar(app, 'maria@gmail.com', nova);
+  });
+
+  it('003 RN12: quem só sabe a senha antiga não desfaz a troca em andamento', async () => {
+    const maria = await entrar(app, 'maria@gmail.com');
+    const resposta = await trocarDurante(() =>
+      trocar(maria, { senha_atual: '123', senha_nova: 'senha-do-invasor' }),
+    );
+    expect(resposta.status).toBe(400);
+    expect(resposta.body).toMatchObject({ codigo: 'SENHA_ATUAL_INCORRETA' });
+    await entrar(app, 'maria@gmail.com', nova);
   });
 });

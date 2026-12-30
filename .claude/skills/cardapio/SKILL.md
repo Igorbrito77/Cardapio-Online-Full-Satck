@@ -14,9 +14,9 @@ existem. Cadastro de cardápio e de alimento, preço, alteração e cancelamento
 | Termo | O que é |
 |---|---|
 | Usuário | Quem faz pedidos. Entra com e-mail, que não se repete e ignora maiúsculas e espaços nas pontas, e senha |
-| Perfil | Funcionário ou administrador. O administrador também pede, cadastra, edita e desativa funcionários e vê o resumo do dia. A conta dele não é editada pela tela |
+| Perfil | Funcionário ou administrador. O administrador também pede, cadastra, edita e desativa funcionários e vê o resumo do dia. A conta dele não é editada nem desativada pela tela, mas a senha ele troca em "Trocar senha" |
 | Conta desativada | Não entra, com a mesma resposta de senha errada, e perde as sessões. Os pedidos ficam, e o e-mail continua em uso |
-| Sessão | O que mantém a pessoa logada. Vence 8 horas depois do login, ou quando ela sai |
+| Sessão | O que mantém a pessoa logada. Dura até 8 horas. Acaba antes se ela sair, se a conta for desativada ou se a senha mudar; quando é ela quem troca, a sessão em uso continua |
 | Alimento | Item que pode ser escolhido, com nome, foto e uma categoria |
 | Categoria | Acompanhamento, Proteína, Bebida ou Sobremesa. O front separa os itens pelo nome exato, com acento |
 | Pedido | Os alimentos, sem repetir, que um usuário escolheu em uma data. Cada usuário faz um por dia |
@@ -36,6 +36,8 @@ Não invente a resposta. Pergunte ao escrever a spec que tocar no tema.
 - Há horário limite para pedir? Dá para alterar ou cancelar? Hoje, quem erra o pedido só pede de novo no dia seguinte.
 - O pedido tem preço? A primeira versão da tela o mostrava, em código comentado.
 - Quem entrega o prato precisa saber de quem ele é? O resumo do dia não diz, por causa da invariante 3.
+- O administrador redefine a senha de um funcionário, e com ela pode entrar como ele e ver os pedidos, o que contorna a
+  invariante 3. Isso é aceito ou precisa ser impedido?
 
 ## Armadilhas
 1. O pedido é gravado em UTC, em coluna `timestamp` sem fuso: às 21h de Brasília, o banco já está no dia seguinte.

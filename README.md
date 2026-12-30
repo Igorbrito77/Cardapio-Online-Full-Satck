@@ -114,7 +114,7 @@ perder o histórico.
 <details>
 <summary>Recuperar a senha do administrador</summary>
 
-A conta de administrador não é editada pela tela. Se a senha for perdida, gere o hash de uma nova, que começa com `scrypt`:
+O administrador troca a própria senha pelo menu. Se ela for perdida, ninguém a redefine pela tela: gere o hash de uma nova, que começa com `scrypt`:
 
 ```bash
 docker compose run --rm --no-deps api npm run --silent senha:hash

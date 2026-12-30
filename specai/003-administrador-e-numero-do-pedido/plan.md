@@ -1,6 +1,6 @@
 # Plano 003: Administrador, cadastro de funcionários e número do pedido
 
-Status: aprovado
+Status: concluído
 Spec: `specai/003-administrador-e-numero-do-pedido/spec.md`
 
 ## Impacto
@@ -143,9 +143,9 @@ Branch `feature/003-administrador-e-numero-do-pedido`, a partir da `feature/002-
 | CA21, CA22 | | fase 6 |
 
 ## Verificação e colheita
-- [ ] `revisor-aceite`
-- [ ] `revisor-invariantes`
-- [ ] `colhedor`
+- [x] `revisor-aceite`: os 33 critérios passaram em execução; uma falha na RN12, corrigida
+- [x] `revisor-invariantes`: sem violação; sete ressalvas, cinco corrigidas e duas para decisão do dono
+- [x] `colhedor`: corrida entre conferir a senha e gravar, limite de texto, fuso e medição em tela estreita
 
 O que mudou em relação ao plano:
 - As duas migrations foram aplicadas juntas, no fim da fase 4, com um só backup. Antes, foram ensaiadas em uma cópia do
@@ -155,6 +155,17 @@ O que mudou em relação ao plano:
 - Quem valida o cadastro e a troca de senha é só a API. A tela mostra o motivo que ela devolve.
 - O teste no navegador achou, e foram corrigidos: aviso que passava da tela com nome muito longo, número do pedido quebrado
   em duas linhas e foco do teclado perdido depois de "Desativar".
+
+Corrigido depois da revisão:
+- Login ou troca de senha em andamento escapava do encerramento das sessões, e a senha antiga ainda podia desfazer a troca.
+- Data do pedido e do cardápio no fuso do navegador, e não no de Brasília.
+- Nome e e-mail com caracteres invisíveis passavam do limite da coluna.
+- Foco perdido em "Entrar" depois de um erro, e detalhes que faltavam no Swagger.
+- Quem já pediu em outra aba via "Confirmar" de novo. Agora a janela leva aos pedidos.
+
+Para decidir:
+- O administrador pode redefinir a senha de alguém, entrar como essa pessoa e ver os pedidos dela (RN04 e RN11).
+- `GET /pedido` devolve o histórico inteiro, e a tela do cardápio também o busca.
 
 Ressalvas aceitas:
 - A lista de funcionários mostra as primeiras 500 contas, sem avisar se houver mais.

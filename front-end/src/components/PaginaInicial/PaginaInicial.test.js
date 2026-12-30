@@ -211,6 +211,11 @@ test('003 CA28: se o pedido foi feito em outra aba, a recusa cita o número', as
     userEvent.click(botao('Confirmar'));
     expect(await screen.findByRole('alert')).toHaveTextContent(motivo);
     expect(screen.queryByText(/finalizado/)).not.toBeInTheDocument();
+
+    // Tentar de novo não adianta: o que resta é ver o pedido que já existe.
+    expect(screen.queryByRole('button', { name: 'Confirmar' })).not.toBeInTheDocument();
+    userEvent.click(botao('Fechar'));
+    await waitFor(() => expect(window.location.pathname).toBe('/pedidos'));
 });
 
 test('se não der para saber dos pedidos, avisa e busca só o que falhou', async () => {

@@ -8,11 +8,26 @@ import {
   MaxLength,
   MinLength,
   NotContains,
+  ValidateBy,
+  type ValidationOptions,
 } from 'class-validator';
 
 const aparar = () =>
   Transform(({ value }: TransformFnParams): unknown =>
     typeof value === 'string' ? value.trim() : value,
+  );
+
+/** Conta como o Postgres. O `MaxLength` ignora caracteres invisíveis, e o texto não caberia na coluna. */
+const CabeNaColuna = (maximo: number, opcoes: ValidationOptions) =>
+  ValidateBy(
+    {
+      name: 'cabeNaColuna',
+      validator: {
+        validate: (valor: unknown) =>
+          typeof valor === 'string' && [...valor].length <= maximo,
+      },
+    },
+    opcoes,
   );
 
 // A primeira regra que falhar dá a mensagem, na ordem em que aparecem aqui.
@@ -22,7 +37,7 @@ export const CampoNome = () =>
     aparar(),
     IsString({ message: 'Informe o nome.' }),
     IsNotEmpty({ message: 'Informe o nome.' }),
-    MaxLength(250, { message: 'O nome tem no máximo 250 caracteres.' }),
+    CabeNaColuna(250, { message: 'O nome tem no máximo 250 caracteres.' }),
     NotContains('\0', { message: 'O nome é inválido.' }), // o Postgres não aceita esse caractere
   );
 
@@ -32,7 +47,7 @@ export const CampoEmail = () =>
     aparar(),
     IsString({ message: 'Informe o e-mail.' }),
     IsNotEmpty({ message: 'Informe o e-mail.' }),
-    MaxLength(50, { message: 'O e-mail tem no máximo 50 caracteres.' }),
+    CabeNaColuna(50, { message: 'O e-mail tem no máximo 50 caracteres.' }),
     IsEmail({}, { message: 'O e-mail é inválido.' }),
   );
 

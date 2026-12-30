@@ -4,15 +4,10 @@ import { FaPlus } from 'react-icons/fa';
 
 import './styles.css'
 import logoImg from '../../assets/castor.png';
+import { formatarDia } from '../../services/data';
 import { useBusca } from '../../services/useBusca';
 import Aviso from '../Aviso';
 import Cabecalho from '../Cabecalho';
-
-const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-});
 
 function ListaPedido() {
     const { estado, dados: pedidos, tentar } = useBusca('pedido');
@@ -53,7 +48,7 @@ function ListaPedido() {
                         {pedidos.map((pedido) => (
                             <li key={pedido.id}>
                                 <strong>Pedido nº&nbsp;{pedido.numero}</strong>
-                                <time dateTime={pedido.data}>{formatarData(pedido.data)}</time>
+                                <time dateTime={pedido.data}>{formatarDia(pedido.data)}</time>
                                 <p>{pedido.alimentos.map(({ nome }) => nome).join(', ')}</p>
                             </li>
                         ))}

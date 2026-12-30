@@ -105,7 +105,13 @@ export class UsersService {
     }
     const nova = await gerarHash(senha_nova);
     await this.banco.transaction(async (manager) => {
-      await manager.update(User, { id: usuarioId }, { senhaHash: nova });
+      // Só troca a senha que foi conferida: se o administrador definiu outra nesse meio-tempo, vale a dele.
+      const { affected } = await manager.update(
+        User,
+        { id: usuarioId, senhaHash },
+        { senhaHash: nova },
+      );
+      if (!affected) throw new SenhaAtualIncorreta();
       await manager.delete(Sessao, {
         usuarioId,
         tokenHash: Not(resumir(token)),

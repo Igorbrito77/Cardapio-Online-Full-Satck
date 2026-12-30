@@ -98,3 +98,5 @@ Não são achado em diff que não toque nelas.
    mude a página junto.
 6. Para medir tela em ambiente descartável: o Docker deste ambiente é snap e não enxerga `/tmp`, então copie os arquivos
    com `docker cp` e use portas fora de 3000, 3077 e 5440.
+7. O Firefox sem janela não fica mais estreito que cerca de 500 px. Para medir 320 ou 375 px, abra a aplicação em um
+   `iframe` na mesma origem; o teste de teclado é feito fora dele.
