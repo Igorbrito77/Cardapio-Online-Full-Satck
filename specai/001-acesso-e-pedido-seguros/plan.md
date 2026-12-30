@@ -141,11 +141,11 @@ As rotas continuam as mesmas: `/`, `/pedidos` e `/lista`.
 ### Fase 6: Aplicar e conferir
 > Atende: RN11, RN19, BT01, BT02
 
-- [ ] Migration aplicada ao banco de desenvolvimento, com contagem de usuários, pedidos e itens antes e depois
-- [ ] Fluxo completo no navegador, em 1280 px e 375 px: entrar, pedir, conferir o histórico, sair e tentar voltar
-- [ ] CA20 a partir de um clone novo do repositório
-- [ ] `README.md`: endereço certo do Swagger (`/api`), usuários de exemplo e como criar um usuário
-- [ ] Skills e `CLAUDE.md`: saem a linha de base, as pendências resolvidas e as decisões tomadas em D1 e D2
+- [x] Migration aplicada ao banco de desenvolvimento, com contagem de usuários, pedidos e itens antes e depois
+- [x] Fluxo completo no navegador, em 1280 px e 375 px: entrar, pedir, conferir o histórico, sair e tentar voltar
+- [x] CA20 a partir de um clone novo do repositório
+- [x] `README.md`: endereço certo do Swagger (`/api`), usuários de exemplo e como criar um usuário
+- [x] Skills e `CLAUDE.md`: saem a linha de base, as pendências resolvidas e as decisões tomadas em D1 e D2
 
 ## Onde cada critério é provado
 | Critério | API | Tela |

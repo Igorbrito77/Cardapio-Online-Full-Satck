@@ -10,9 +10,16 @@ description: >-
 
 ## Organização
 - Uma pasta por componente em `front-end/src/components/<Nome>/`, com `index.js` e `styles.css`. Rotas em `src/routes.js`.
-- Chamada à API sempre pela instância de `src/services/api.js`, o único lugar com o endereço dela.
-- Tela com muita responsabilidade se divide em componentes: `PaginaInicial` hoje reúne busca, seleção, dois modais e estilos.
+- Chamada à API sempre pela instância de `src/services/api.js`, o único lugar com o endereço dela. Para buscar uma lista,
+  `useBusca`; para o texto de um erro, `lerMensagem`.
+- Quem está logado vem de `useSessao()`, em `src/sessao/`. Tela que exige login fica dentro de `RotaPrivada`.
+- Sessão vencida é tratada uma vez, em `api.js`, que leva ao login. A tela não precisa conferir 401.
+- Mensagem na tela: componente `Aviso`.
 - Aparência e textos de interface: skill `visual`.
+
+## Testes
+O teste fica ao lado do componente. `simularApi`, em `src/testes/apiFalsa.js`, troca só a rede: o resto do `api.js` roda de
+verdade. Procure os elementos pelo que a pessoa vê, como o texto e o papel, e não pela classe CSS.
 
 ## Invariantes
 1. Só componente de função, com hooks.
@@ -21,16 +28,8 @@ description: >-
 4. A regra de negócio é garantida na API. A tela pode antecipar o aviso, nunca ser a única barreira.
 5. Cada informação tem um só estado; o que dá para calcular a partir dele é calculado, não guardado.
 6. Navegação interna usa `Link` ou `useNavigate`, NUNCA `window.location.href`, que recarrega a aplicação inteira.
-7. O que está no `localStorage` não prova quem é o usuário: qualquer pessoa edita. Nunca guarde senha nele.
+7. Quem é o usuário vem da API. NUNCA guarde a identidade ou a senha no `localStorage`: qualquer pessoa edita.
 8. Dado pessoal NUNCA vai para o endereço da página.
-
-## Pendências conhecidas
-Não são achado em diff que não toque nelas; ao tocar, corrija ou pergunte.
-- 2: nenhuma tela mostra carregando, vazio ou erro ao buscar.
-- 3: `confirmar_pedido`, em `PaginaInicial`, mostra sucesso sem esperar.
-- 5: em `PaginaInicial`, a seleção fica em um estado por categoria e, de novo, em `itensSelecionadosIds`.
-- 6: todas as telas navegam com `window.location.href`.
-- 7: o login é só o `usuario_id` no `localStorage`.
 
 ## Decisões em aberto
 - Trocar o Create React App, que foi descontinuado, pelo Vite?
@@ -42,8 +41,6 @@ Enquanto não forem decididas, siga o que existe: Create React App e CSS por com
 1. O TypeScript fica na versão 4 no `package.json`, mesmo sem código TypeScript: o `react-scripts` 5 não aceita outra, e
    com a 7 o ESLint quebra.
 2. Dependência nova só chega ao container ao reconstruir (comando no `CLAUDE.md`). Inclua o `package-lock.json` no commit.
-3. O valor do `localStorage` é texto: sair grava `'0'`, que é verdadeiro em JavaScript. Converta com `Number` antes de comparar.
-4. Variável comum (`let`) no corpo do componente volta ao valor inicial a cada renderização. As `*_anterior_id` de
-   `PaginaInicial` só funcionam porque são lidas no mesmo clique.
-5. O Jest 27 do Create React App não encontra `react-router/dom`: teste que importa o React Router falha até isso ser resolvido.
-6. Rodar `npm run build` sem `BUILD_PATH=/tmp/build` cria a pasta `build/` como root na sua máquina.
+3. O Jest 27 do Create React App não lê o campo `exports` dos pacotes. Se um teste não encontrar um módulo que a tela
+   encontra, aponte o arquivo em `moduleNameMapper`, no `package.json`, como foi feito com o `react-router/dom`.
+4. Rodar `npm run build` sem `BUILD_PATH=/tmp/build` cria a pasta `build/` como root na sua máquina.

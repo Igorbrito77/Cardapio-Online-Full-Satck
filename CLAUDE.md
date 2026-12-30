@@ -21,7 +21,8 @@ Node e Postgres rodam só em container. Não rode `npm` direto na máquina.
 | Aplicar mudança no `package.json` | `docker compose up -d --build --no-deps -V manager` (ou `api`) |
 
 O banco fica em um volume anônimo: `docker compose down` ou `-V` no serviço `db` apagam os pedidos e voltam aos dados
-iniciais. Pergunte antes.
+iniciais. Pergunte antes. O `check.sh` não toca nele: testa em outro, o `db-teste`. As migrations pendentes são aplicadas
+quando a API sobe.
 
 ## Fluxo de uma feature
 1. **Spec:** escreva `spec.md` a partir de `specai/_templates/spec.md`. O que estiver ambíguo vira pergunta, não suposição.

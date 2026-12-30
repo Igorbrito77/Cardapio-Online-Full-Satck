@@ -14,6 +14,8 @@ Na dúvida sobre o framework, consulte https://docs.nestjs.com/llms.txt em vez d
 - Uma pasta por domínio em `api/src/<dominio>/`: `*.module.ts`, `*.controller.ts`, `*.service.ts`,
   `entities/*.entity.ts`, `dto/*.dto.ts` e o teste `*.spec.ts` ao lado do arquivo.
 - Controller só recebe e devolve. Regra de negócio fica no service.
+- O que vale para a API toda fica em `api/src/comum/`: erros, validação e leitura do ambiente. Erro novo de um domínio fica
+  em `<dominio>.erros.ts`.
 - Todo endpoint tem `@ApiOperation` e `@ApiResponse`: o Swagger é o contrato com o front.
 
 ## Invariantes
@@ -21,10 +23,10 @@ Na dúvida sobre o framework, consulte https://docs.nestjs.com/llms.txt em vez d
 2. Todo dado recebido é validado na API por um DTO com `class-validator`. Lista tem `@ArrayMaxSize`, e texto tem tamanho máximo.
 3. Condição de `where` NUNCA recebe `undefined`: o TypeORM 0.3 ignora o campo em vez de falhar. Foi assim que o login
    passou a aceitar só o e-mail.
-4. Falha SEMPRE sai como exceção HTTP do Nest, com o status certo. NUNCA `return { message: 'Erro...' }`, que chega ao
-   front como 201.
-5. O usuário de um dado privado vem do login, NUNCA de um id enviado pelo cliente. Id de outro recebe a mesma resposta
-   de um que não existe.
+4. Falha SEMPRE sai como exceção, com o status certo: uma classe que estende `ErroDaApi`, com `codigo` para o front e
+   `message` pronta para a tela. NUNCA `return { message: 'Erro...' }`, que chega ao front como 201.
+5. Todo endpoint exige sessão; só `@Publico()` abre um. O usuário vem de `@UsuarioLogado()`, NUNCA de um id enviado pelo
+   cliente. Id de outro recebe a mesma resposta de um que não existe.
 6. Gravação em mais de uma tabela usa uma transação e só o `manager` dela.
 7. Valor que vem de fora NUNCA é concatenado em SQL: vai como parâmetro (`:nome`).
 8. Segredo novo NUNCA é commitado: fica no `.env`, entra no compose como `${NOME:?mensagem}` e no `.env.example` com
@@ -33,31 +35,30 @@ Na dúvida sobre o framework, consulte https://docs.nestjs.com/llms.txt em vez d
 10. Listagem nova tem limite no banco e ordem com desempate por `id`.
 
 ## Mudar o banco
-Ainda não há migrations. O esquema está em `api/sql/create_tables.sql`, e os dados iniciais em `fill_tables.sql`; os dois
-só rodam quando o banco é criado do zero.
-1. Altere a entity e o `create_tables.sql` juntos.
-2. Escreva no plano o `ALTER` que o banco existente precisa receber e mostre ao dev antes de rodar.
-3. O Postgres não cria índice para chave estrangeira, e hoje nenhuma tem: avalie ao criar consulta por ela.
+O esquema muda por migration do TypeORM. `api/sql/*.sql` é o ponto de partida, só roda em banco novo e não muda mais.
+1. Crie `api/src/database/migrations/<timestamp>-<Nome>.ts` e registre a classe em `opcoes.ts`, em ordem cronológica.
+   Altere a entity junto. Entity nova também entra em `opcoes.ts`.
+2. As pendentes rodam quando a API sobe, inclusive quando o modo de desenvolvimento recarrega ao salvar. Com a API de pé,
+   registrar a classe já altera o banco: pare a API, faça backup, mostre a migration ao dev e só então suba.
+3. Migration já aplicada NUNCA é editada: a correção vai em outra.
+4. O Postgres não cria índice para chave estrangeira, e hoje nenhuma tem: avalie ao criar consulta por ela.
+
+## Testes
+- `*.spec.ts`, ao lado do arquivo, testa sem banco. `api/test/*.e2e-spec.ts` testa a API inteira, no serviço `db-teste`,
+  um Postgres na memória que o `check.sh` sobe e apaga.
+- O e2e só roda por `./scripts/check.sh api`. Fora do `db-teste` ele para antes de abrir a conexão, porque grava e apaga.
+- `test/apoio.ts` tem `subirApi`, `entrar`, que devolve o cookie, e `limparPedidosESessoes`.
 
 ## Pendências conhecidas
 Não são achado em diff que não toque nelas; ao tocar, corrija ou pergunte.
-- 1: as senhas estão em texto puro, e `GET /user` devolve todas, sem login.
-- 2: os DTOs têm as regras, mas nada as executa. Falta registrar o `ValidationPipe` e instalar o `class-transformer`,
-  de que ele depende.
-- 3: o login (`api/src/users/users.service.ts`).
-- 4: os `catch` de `users.controller.ts` e `pedido.controller.ts`.
-- 5: a API não tem autenticação nenhuma; o login só devolve o id.
-- 6: `create`, em `api/src/pedido/pedido.service.ts`, grava o pedido e os itens separados.
-- 8: usuário e senha do banco estão em `app.module.ts` e no compose. As variáveis `DB_*` do compose não são lidas.
-
-## Decisões em aberto
-- Adotar migrations do TypeORM?
-- Como manter a sessão: cookie ou token?
+- 8: usuário e senha do banco estão no `docker-compose.yml`. São os da máquina local.
+- 10: `GET /pedido` e `GET /alimento` devolvem a lista inteira.
+- Antes de publicar: limite de tentativas de login e cookie com `Secure`. Hoje o sistema só roda em `http`, na máquina local.
 
 ## Armadilhas
 1. Import que começa com `src/` funciona na API e quebra no Jest. Use caminho relativo.
 2. `npm run lint` tem `--fix` e reescreve arquivos que você não tocou. Para só verificar, use o `check.sh`.
-3. O `package-lock.json` da API não tem o `class-validator`, que está no `package.json`: `npm ci` falha.
-4. `test/app.e2e-spec.ts` abre o `AppModule`, que aponta para o banco de desenvolvimento. Não escreva e2e que grava antes
-   de haver um banco de teste.
-5. A pasta `api/dist` é criada pelo container e pertence ao root.
+3. A pasta `api/dist` é criada pelo container e pertence ao root.
+4. O Postgres guarda microssegundos, e o JavaScript, milissegundos: teste que grava uma data e a compara logo depois
+   precisa de folga.
+5. `senhaHash` tem `select: false`: só vem do banco com `addSelect`, para não sair em resposta por engano.

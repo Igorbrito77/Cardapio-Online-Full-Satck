@@ -8,9 +8,9 @@ description: >-
 
 # Padrão visual
 
-Estado: o padrão ainda não existe no código. As cores estão soltas nos arquivos, e há três verdes diferentes nos botões
-principais. Esta skill traz os princípios; a paleta, as fontes e as medidas serão decididas na spec do redesign e
-registradas aqui. Até lá, NÃO invente paleta nova em mudança pequena: siga as cores da tela.
+Estado: o padrão quase não existe no código. `front-end/src/index.css` só tem os tokens que as mensagens usam; as outras
+cores estão soltas nos arquivos, e há três verdes diferentes nos botões principais. Esta skill traz os princípios; a
+paleta, as fontes e as medidas serão decididas na spec do redesign e registradas aqui. Até lá, NÃO invente paleta nova em mudança pequena: siga as cores da tela.
 
 ## Identidade
 A marca é o castor cozinheiro (`front-end/src/assets/castor.png`), com marrom, dourado, preto e creme. O tom é acolhedor
@@ -60,7 +60,8 @@ Medidas em 29/12/2026. São o ponto de partida do redesign, não achado em diff 
 - No celular, o formulário de login fica fora da tela, e o cardápio tem 1302 px de largura.
 - Branco sobre `#30C912` (`.button`) tem contraste de 2,2:1; o nome do usuário no cabeçalho, 2,5:1.
 - "Finalizar Pedido" fica no fim de uma página de 2.500 px, sem resumo do que foi escolhido.
-- Os campos do login não têm rótulo, e as telas avisam por `alert()`.
+- Os campos do login não têm rótulo.
+- `src/index.css` tira o contorno de foco de todos os elementos (`outline: 0`).
 - `public/index.html` está com `lang="en"`.
 
 ## Armadilhas
