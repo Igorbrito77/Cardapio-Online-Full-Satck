@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import App from './App';
@@ -21,7 +21,12 @@ async function preencherEEntrar(email, senha) {
 beforeEach(() => localStorage.clear());
 
 test('CA01: entrar leva aos pedidos, com o nome no cabeçalho', async () => {
-    const chamadas = simularApi({ ...logado, 'get sessao': semSessao, 'post sessao': ok({ nome: 'Igor' }) });
+    let sessao = semSessao;
+    const chamadas = simularApi({
+        ...logado,
+        'get sessao': () => sessao,
+        'post sessao': () => (sessao = ok({ nome: 'Igor' })),
+    });
     abrir('/');
     await preencherEEntrar('igor@gmail.com', '123');
 
@@ -95,6 +100,16 @@ test('CA08: sair encerra a sessão na API e volta ao login, sem aviso', async ()
     expect(chamadas.map(({ rota }) => rota)).toContain('delete sessao');
 });
 
+test('enquanto sai, o botão fica desabilitado e só vai uma chamada', async () => {
+    const chamadas = simularApi({ ...logado, 'delete sessao': new Promise(() => {}) });
+    abrir('/pedidos');
+    userEvent.click(await screen.findByRole('button', { name: 'Igor' }));
+    userEvent.dblClick(screen.getByRole('button', { name: 'Logout' }));
+
+    expect(await screen.findByRole('button', { name: 'Saindo...' })).toBeDisabled();
+    expect(chamadas.filter(({ rota }) => rota === 'delete sessao')).toHaveLength(1);
+});
+
 test('CA08: se a API não encerrar a sessão, a tela não diz que saiu', async () => {
     simularApi({ ...logado, 'delete sessao': semResposta });
     abrir('/pedidos');
@@ -111,6 +126,33 @@ test('CA09: sessão vencida durante o uso leva ao login com o aviso', async () =
 
     expect(await screen.findByText('Sua sessão terminou. Entre de novo para continuar.')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/');
+});
+
+test('CA09: com a sessão vencida, "Novo Pedido" leva ao login, e não ao cardápio', async () => {
+    let sessao = ok({ nome: 'Igor' });
+    simularApi({ ...logado, 'get sessao': () => sessao });
+    abrir('/pedidos');
+    await screen.findByText(/Você ainda não fez pedidos/);
+
+    sessao = sessaoVencida;
+    userEvent.click(screen.getByRole('button', { name: 'Novo Pedido' }));
+    expect(await screen.findByText('Sua sessão terminou. Entre de novo para continuar.')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+});
+
+test('se outra aba trocou de usuário, a volta à janela mostra o nome e os pedidos dele', async () => {
+    let sessao = ok({ nome: 'Igor' });
+    let pedidos = ok([{ id: 1, numero: 71, data: '2026-12-29T12:00:00.000Z', alimentos: [{ id: 1, nome: 'Arroz' }] }]);
+    simularApi({ ...logado, 'get sessao': () => sessao, 'get pedido': () => pedidos });
+    abrir('/pedidos');
+    await screen.findByText('71');
+
+    sessao = ok({ nome: 'João' });
+    pedidos = ok([]);
+    fireEvent.focus(window);
+    expect(await screen.findByRole('button', { name: 'João' })).toBeInTheDocument();
+    expect(await screen.findByText(/Você ainda não fez pedidos/)).toBeInTheDocument();
+    expect(screen.queryByText('71')).not.toBeInTheDocument();
 });
 
 test('sem resposta ao verificar a sessão, oferece tentar de novo', async () => {

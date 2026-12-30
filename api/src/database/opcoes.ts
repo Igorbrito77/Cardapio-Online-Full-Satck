@@ -23,7 +23,8 @@ export function opcoesDoBanco(): TypeOrmModuleOptions &
     // Em ordem cronológica. As pendentes rodam quando a API sobe.
     migrations: [ProtegeAcesso1798594108000],
     migrationsRun: true,
-    // Sem 'query': ela grava no log os parâmetros, que podem ter dado pessoal.
-    logging: ['error', 'warn', 'migration'],
+    // Sem 'query' nem 'error': os dois gravam no log os parâmetros, que podem ter dado pessoal. A falha de uma
+    // consulta aparece mesmo assim, pelo FiltroDeErros.
+    logging: ['warn', 'migration'],
   };
 }

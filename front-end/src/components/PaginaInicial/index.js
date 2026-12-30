@@ -29,6 +29,9 @@ function PaginaInicial() {
         day: '2-digit'
     });
 
+    const vazio = estado === 'pronto' && alimentos.length === 0;
+    const temItens = estado === 'pronto' && !vazio;
+
     const daCategoria = ({ nome }) => alimentos.filter((alimento) => alimento.categoria_nome === nome);
 
     function alternar(alimento, categoria) {
@@ -65,7 +68,7 @@ function PaginaInicial() {
 
                 <h1>Monte sua refeição ({dataAtual})</h1>
 
-                {estado === 'pronto' && CATEGORIAS.map((categoria) => (
+                {temItens && CATEGORIAS.map((categoria) => (
                     <React.Fragment key={categoria.nome}>
                         <h2><u>{categoria.titulo}</u></h2>
                         <ul>
@@ -100,9 +103,10 @@ function PaginaInicial() {
                     Não foi possível carregar o cardápio.
                 </Aviso>
             )}
+            {vazio && <Aviso acao="Tentar de novo" aoAgir={tentar}>O cardápio ainda não tem itens.</Aviso>}
             {avisoVazio && <Aviso tipo="erro">Escolha pelo menos um item antes de finalizar.</Aviso>}
 
-            {estado === 'pronto' && (
+            {temItens && (
                 <div className="finalizar-pedido">
                     <button className="button" onClick={finalizar}>Finalizar Pedido</button>
                 </div>

@@ -96,6 +96,13 @@ describe('Pedido (e2e)', () => {
     expect(await gravados()).toEqual({ pedidos: 0, itens: 0 });
   });
 
+  it('pedido antigo sem itens aparece com a lista vazia', async () => {
+    await banco.query(
+      `INSERT INTO pedido (data, usuario_id) SELECT now(), id FROM usuario WHERE email = 'igor@gmail.com'`,
+    );
+    expect(await historico(igor)).toMatchObject([{ alimentos: [] }]);
+  });
+
   it('CA14: recusa pedido com alimento que não existe', async () => {
     const resposta = await pedir(igor, {
       alimento_ids: [ids['Arroz'], 99999],

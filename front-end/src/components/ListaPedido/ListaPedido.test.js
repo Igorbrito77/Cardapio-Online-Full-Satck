@@ -49,5 +49,8 @@ test('CA10: o id guardado no navegador não muda de quem são os pedidos', async
     localStorage.setItem('usuario_id', '2');
     const chamadas = abrir(ok([pedido]));
     await screen.findByRole('table');
-    expect(chamadas.map(({ rota }) => rota)).toEqual(['get sessao', 'get pedido']);
+    chamadas.forEach(({ rota, dados }) => {
+        expect(['get sessao', 'get pedido']).toContain(rota); // sem id no endereço
+        expect(dados).toBeUndefined();
+    });
 });

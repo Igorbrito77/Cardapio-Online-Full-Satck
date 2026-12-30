@@ -4,6 +4,17 @@ import { Link } from 'react-router-dom';
 import api, { lerMensagem } from '../../services/api';
 import Aviso from '../Aviso';
 
+/** Tab dá a volta dentro da janela, sem chegar à página que está atrás. */
+function prenderFoco(evento, janela) {
+    const itens = [...janela.querySelectorAll('button:not(:disabled), a[href]')];
+    const primeiro = itens[0];
+    const ultimo = itens[itens.length - 1];
+    const atual = document.activeElement;
+    if (itens.includes(atual) && atual !== (evento.shiftKey ? primeiro : ultimo)) return;
+    evento.preventDefault();
+    ((evento.shiftKey ? ultimo : primeiro) || janela).focus();
+}
+
 /**
  * Resumo do pedido sobre a página. `grupos` é `[{ titulo, nomes }]`. Só mostra "Pedido Finalizado!" com a
  * confirmação da API em mãos.
@@ -21,10 +32,20 @@ function ConfirmarPedido({ grupos, alimentoIds, aoFechar, aoConcluir }) {
         return () => anterior?.focus?.();
     }, []);
 
-    // O botão que tinha o foco some quando o pedido é finalizado.
+    // O botão que tinha o foco é desabilitado no envio e some quando o pedido é finalizado.
     useEffect(() => {
-        if (envio === 'finalizado') janela.current.focus();
+        if (envio !== 'parado') janela.current.focus();
     }, [envio]);
+
+    // No documento, e não na janela: um clique no fundo tira o foco dela.
+    useEffect(() => {
+        function aoTeclar(evento) {
+            if (evento.key === 'Escape') fechar();
+            if (evento.key === 'Tab') prenderFoco(evento, janela.current);
+        }
+        document.addEventListener('keydown', aoTeclar);
+        return () => document.removeEventListener('keydown', aoTeclar);
+    });
 
     function fechar() {
         if (enviando) return; // a resposta ainda vai chegar e precisa ser vista
@@ -57,7 +78,6 @@ function ConfirmarPedido({ grupos, alimentoIds, aoFechar, aoConcluir }) {
                 aria-labelledby="titulo-do-pedido"
                 tabIndex={-1}
                 style={styles.modal}
-                onKeyDown={(e) => e.key === 'Escape' && fechar()}
             >
                 <h2 id="titulo-do-pedido" style={styles.title}>
                     {envio === 'finalizado' ? 'Pedido Finalizado!' : 'Seu pedido'}
@@ -132,7 +152,7 @@ const styles = {
         marginTop: '16px',
     },
     confirmButton: {
-        backgroundColor: '#28a745',
+        backgroundColor: 'green',
         color: '#fff',
         padding: '8px 16px',
         border: 'none',

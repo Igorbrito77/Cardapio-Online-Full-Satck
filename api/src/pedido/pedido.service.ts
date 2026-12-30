@@ -53,7 +53,7 @@ export class PedidoService {
       .addSelect((subQuery) => {
         return subQuery
           .select(
-            "array_agg(json_build_object('id', a.id, 'nome', a.nome, 'categoria', c.nome))",
+            "coalesce(array_agg(json_build_object('id', a.id, 'nome', a.nome, 'categoria', c.nome)), '{}')",
             'alimentos',
           )
           .from(PedidoAlimento, 'pa')

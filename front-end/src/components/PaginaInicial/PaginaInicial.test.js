@@ -122,6 +122,38 @@ test('o resumo recebe o foco, fecha com Esc e devolve o foco', async () => {
     expect(botao('Finalizar Pedido')).toHaveFocus();
 });
 
+test('o resumo fecha com Esc mesmo depois de um clique no fundo', async () => {
+    await escolherEAbrirResumo(undefined, 'Arroz');
+    userEvent.click(document.body);
+    expect(document.body).toHaveFocus();
+    userEvent.keyboard('{esc}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('Tab não sai do resumo, nem durante o envio', async () => {
+    await escolherEAbrirResumo(new Promise(() => {}), 'Arroz');
+    userEvent.tab();
+    expect(botao('Confirmar')).toHaveFocus();
+    userEvent.tab();
+    expect(botao('Fechar')).toHaveFocus();
+    userEvent.tab();
+    expect(botao('Confirmar')).toHaveFocus();
+    userEvent.tab({ shift: true });
+    expect(botao('Fechar')).toHaveFocus();
+
+    userEvent.click(botao('Confirmar'));
+    await screen.findByRole('button', { name: 'Enviando...' });
+    userEvent.tab();
+    expect(screen.getByRole('dialog')).toHaveFocus();
+});
+
+test('cardápio sem itens avisa, em vez de mostrar categorias vazias', async () => {
+    await abrir({ 'get alimento': ok([]) });
+    expect(await screen.findByText('O cardápio ainda não tem itens.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Bebidas' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Finalizar Pedido' })).not.toBeInTheDocument();
+});
+
 test('se o cardápio não carregar, avisa e tenta de novo', async () => {
     let resposta = semResposta;
     await abrir({ 'get alimento': () => resposta });

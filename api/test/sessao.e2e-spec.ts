@@ -28,6 +28,30 @@ describe('Sessão (e2e)', () => {
   beforeEach(() => limparPedidosESessoes(app));
   afterAll(() => app.close());
 
+  /** Tudo o que foi escrito na saída enquanto a função rodava. */
+  async function capturarLog(executar: () => Promise<void>): Promise<string> {
+    const escrito: string[] = [];
+    const guardar = (...partes: unknown[]) => {
+      escrito.push(partes.map((parte) => JSON.stringify(parte)).join(' '));
+      return true;
+    };
+    const espioes = [
+      jest.spyOn(process.stdout, 'write').mockImplementation(guardar),
+      jest.spyOn(process.stderr, 'write').mockImplementation(guardar),
+      ...(['log', 'info', 'warn', 'error', 'debug'] as const).map((metodo) =>
+        jest.spyOn(console, metodo).mockImplementation(guardar),
+      ),
+    ];
+    try {
+      app.useLogger(new ConsoleLogger());
+      await executar();
+    } finally {
+      espioes.forEach((espiao) => espiao.mockRestore());
+      app.useLogger(false);
+    }
+    return escrito.join('\n');
+  }
+
   it('CA01: entra com e-mail e senha corretos', async () => {
     const resposta = await api()
       .post('/sessao')
@@ -166,20 +190,7 @@ describe('Sessão (e2e)', () => {
 
   it('CA11: a senha não fica no banco nem no log', async () => {
     const senha = 'Senha-Que-Nao-Pode-Vazar';
-    const escrito: string[] = [];
-    const guardar = (...partes: unknown[]) => {
-      escrito.push(partes.map((parte) => JSON.stringify(parte)).join(' '));
-      return true;
-    };
-    const espioes = [
-      jest.spyOn(process.stdout, 'write').mockImplementation(guardar),
-      jest.spyOn(process.stderr, 'write').mockImplementation(guardar),
-      ...(['log', 'info', 'warn', 'error', 'debug'] as const).map((metodo) =>
-        jest.spyOn(console, metodo).mockImplementation(guardar),
-      ),
-    ];
-    try {
-      app.useLogger(new ConsoleLogger());
+    const log = await capturarLog(async () => {
       await banco.query(
         `INSERT INTO usuario (nome, email, senha_hash) VALUES ('Teste', 'vazamento@teste.com', $1)`,
         [await gerarHash(senha)],
@@ -189,11 +200,8 @@ describe('Sessão (e2e)', () => {
         .post('/sessao')
         .send({ email: 'ninguem@teste.com', senha })
         .expect(401);
-    } finally {
-      espioes.forEach((espiao) => espiao.mockRestore());
-      app.useLogger(false);
-    }
-    expect(escrito.join('\n')).not.toContain(senha);
+    });
+    expect(log).not.toContain(senha);
 
     const usuarios = JSON.stringify(await banco.query('SELECT * FROM usuario'));
     expect(usuarios).not.toContain(senha);
@@ -216,6 +224,34 @@ describe('Sessão (e2e)', () => {
       codigo: 'NAO_ENCONTRADO',
       message: 'Endereço não encontrado.',
     });
+  });
+
+  it('consulta que falha não leva os parâmetros para o log', async () => {
+    const log = await capturarLog(() =>
+      expect(
+        banco.query(
+          `INSERT INTO usuario (nome, email, senha_hash) VALUES ($1, 'igor@gmail.com', 'x')`,
+          ['Nome-Que-Nao-Pode-Vazar'],
+        ),
+      ).rejects.toThrow('UQ_usuario_email'),
+    );
+    expect(log).not.toContain('Nome-Que-Nao-Pode-Vazar');
+  });
+
+  it('e-mail com caractere que o banco não aceita é recusado antes dele', async () => {
+    const resposta = await api()
+      .post('/sessao')
+      .send({ email: 'a\u0000@gmail.com', senha: '123' })
+      .expect(400);
+    expect(resposta.body).toMatchObject({ message: 'O e-mail é inválido.' });
+  });
+
+  it('corpo grande demais é erro de quem enviou, não da API', async () => {
+    const resposta = await api()
+      .post('/sessao')
+      .send({ email: 'x'.repeat(200_000), senha: '123' })
+      .expect(413);
+    expect(resposta.body).toMatchObject({ codigo: 'DADOS_INVALIDOS' });
   });
 
   it('corpo que não é JSON sai no formato de erro da API', async () => {

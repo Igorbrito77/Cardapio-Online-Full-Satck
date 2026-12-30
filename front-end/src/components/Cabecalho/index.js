@@ -10,17 +10,19 @@ import Aviso from '../Aviso';
 function Cabecalho() {
     const { nome, sair } = useSessao();
     const [aberto, setAberto] = useState(false);
-    const [falhou, setFalhou] = useState(false);
+    const [saida, setSaida] = useState('parada'); // 'parada', 'saindo' ou 'falhou'
+    const saindo = saida === 'saindo';
 
     async function logout() {
-        setFalhou(false);
+        setSaida('saindo');
+        setAberto(true); // ao tentar de novo pelo aviso, o menu mostra que está saindo
         try {
             await sair();
         }
         catch {
             // Sem a resposta da API, a sessão continua valendo: dizer que saiu seria falso.
             setAberto(false);
-            setFalhou(true);
+            setSaida('falhou');
         }
     }
 
@@ -40,7 +42,9 @@ function Cabecalho() {
 
                         {aberto && (
                             <div className="menu-dropdown">
-                                <button className="opcao-dropdown" onClick={logout}>Logout</button>
+                                <button className="opcao-dropdown" onClick={logout} disabled={saindo}>
+                                    {saindo ? 'Saindo...' : 'Logout'}
+                                </button>
                             </div>
                         )}
                     </div>
@@ -48,7 +52,7 @@ function Cabecalho() {
                 </header>
             </div>
 
-            {falhou && (
+            {saida === 'falhou' && (
                 <Aviso tipo="erro" acao="Tentar de novo" aoAgir={logout}>
                     Não foi possível sair. Sua sessão continua aberta neste computador.
                 </Aviso>

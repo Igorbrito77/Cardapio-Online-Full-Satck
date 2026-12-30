@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
 import api, { definirAoPerderSessao } from '../services/api';
 import Aviso from '../components/Aviso';
@@ -28,6 +28,20 @@ export function SessaoProvider({ children }) {
         }
     }, []);
 
+    // Sem trocar a tela por "Carregando...", porque quem já está nela não precisa esperar.
+    const conferir = useCallback(async () => {
+        try {
+            const { data } = await api.get('sessao');
+            setSessao((atual) => {
+                const mudou = atual.estado === 'logado' && atual.nome !== data.nome;
+                return mudou ? { ...atual, nome: data.nome } : atual;
+            });
+        }
+        catch {
+            // O 401 é tratado como em verificar. Sem resposta, a próxima ação da pessoa avisa.
+        }
+    }, []);
+
     useEffect(() => {
         CHAVES_ANTIGAS.forEach((chave) => localStorage.removeItem(chave));
         definirAoPerderSessao(({ message }) => setSessao({ estado: 'visitante', aviso: message }));
@@ -45,7 +59,10 @@ export function SessaoProvider({ children }) {
         setSessao({ estado: 'visitante' });
     }, []);
 
-    const valor = useMemo(() => ({ ...sessao, verificar, entrar, sair }), [sessao, verificar, entrar, sair]);
+    const valor = useMemo(
+        () => ({ ...sessao, verificar, conferir, entrar, sair }),
+        [sessao, verificar, conferir, entrar, sair],
+    );
 
     return <SessaoContext.Provider value={valor}>{children}</SessaoContext.Provider>;
 }
@@ -54,9 +71,22 @@ export function useSessao() {
     return useContext(SessaoContext);
 }
 
-/** Telas que exigem login. A garantia é da API; aqui só se evita mostrar uma tela que não vai funcionar. */
+/**
+ * Telas que exigem login. A garantia é da API; aqui só se evita mostrar uma tela que não vai funcionar. Por isso a
+ * sessão é conferida a cada troca de tela, já que nem toda tela chama um endpoint que exige login, e na volta à
+ * janela, porque outra aba pode ter saído ou trocado de usuário.
+ */
 export function RotaPrivada() {
-    const { estado, aviso, verificar } = useSessao();
+    const { estado, nome, aviso, verificar, conferir } = useSessao();
+    const { pathname } = useLocation();
+    const logado = estado === 'logado';
+
+    useEffect(() => {
+        if (!logado) return undefined;
+        conferir();
+        window.addEventListener('focus', conferir);
+        return () => window.removeEventListener('focus', conferir);
+    }, [pathname, logado, conferir]);
 
     if (estado === 'carregando') return <Aviso>Carregando...</Aviso>;
     if (estado === 'erro') {
@@ -67,7 +97,7 @@ export function RotaPrivada() {
         );
     }
     if (estado === 'visitante') return <Navigate to="/" replace state={{ aviso }} />;
-    return <Outlet />;
+    return <Outlet key={nome} />; // outro usuário, tela nova: nada do anterior fica nela
 }
 
 /** O login. Quem já entrou vai direto para os pedidos. */

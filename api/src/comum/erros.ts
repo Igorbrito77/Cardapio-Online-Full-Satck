@@ -37,10 +37,7 @@ export class FiltroDeErros implements ExceptionFilter {
 
   private traduzir(erro: unknown): ErroDaApi {
     if (erro instanceof ErroDaApi) return erro;
-    const status: number =
-      erro instanceof HttpException
-        ? erro.getStatus()
-        : HttpStatus.INTERNAL_SERVER_ERROR;
+    const status = lerStatus(erro);
     if (status === 404) {
       return new ErroDaApi(404, 'NAO_ENCONTRADO', 'Endereço não encontrado.');
     }
@@ -55,4 +52,13 @@ export class FiltroDeErros implements ExceptionFilter {
       'Algo deu errado do nosso lado. Tente de novo.',
     );
   }
+}
+
+/** O leitor do corpo da requisição lança erros próprios, com `status`, como o 413 de corpo grande demais. */
+function lerStatus(erro: unknown): number {
+  if (erro instanceof HttpException) return erro.getStatus();
+  const status = (erro as { status?: unknown } | null)?.status;
+  return typeof status === 'number' && status >= 400 && status < 500
+    ? status
+    : 500;
 }
