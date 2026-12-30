@@ -101,7 +101,10 @@ function PaginaInicial() {
                                     </ul>
                                 </section>
                             ))}
-                            <a className="cardapio-creditos" href="/fotos/creditos.html">Créditos das fotos</a>
+                            {/* Outra aba: abrir na mesma recarregaria a página e perderia a escolha, que só existe na memória. */}
+                            <a className="cardapio-creditos" href="/fotos/creditos.html" target="_blank" rel="noopener noreferrer">
+                                Créditos das fotos
+                            </a>
                         </div>
 
                         <ResumoDoPedido
@@ -121,6 +124,7 @@ function PaginaInicial() {
                         nomes: escolhidosDa(categoria).map(({ nome }) => nome),
                     }))}
                     alimentoIds={escolhidos.map(({ id }) => id)}
+                    aoGravar={() => setSelecionados([])}
                     aoFechar={() => setConfirmando(false)}
                     aoConcluir={() => navigate('/pedidos')}
                 />

@@ -20,9 +20,9 @@ function prenderFoco(evento, janela) {
 
 /**
  * Resumo do pedido sobre a página. `grupos` é `[{ titulo, nomes }]`. Só diz que finalizou com a
- * confirmação da API em mãos.
+ * confirmação da API em mãos, e então chama `aoGravar`.
  */
-function ConfirmarPedido({ grupos, alimentoIds, aoFechar, aoConcluir }) {
+function ConfirmarPedido({ grupos, alimentoIds, aoGravar, aoFechar, aoConcluir }) {
     const [envio, setEnvio] = useState('parado'); // 'parado', 'enviando' ou 'finalizado'
     const [numero, setNumero] = useState(null);
     const [erro, setErro] = useState(null);
@@ -65,6 +65,7 @@ function ConfirmarPedido({ grupos, alimentoIds, aoFechar, aoConcluir }) {
             const { data } = await api.post('pedido', { alimento_ids: alimentoIds });
             setNumero(data.numero);
             setEnvio('finalizado');
+            aoGravar(); // a escolha virou pedido: se a sessão vencer agora, ela não deve voltar marcada
         }
         catch (err) {
             setEnvio('parado');

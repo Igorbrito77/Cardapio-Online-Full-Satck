@@ -9,8 +9,9 @@ description: >-
 # Padrão visual
 
 Estado: o padrão foi definido na spec `002-redesign-das-telas` e vale em todas as telas. Os tokens e os botões ficam em
-`front-end/src/index.css`; o resto, no `styles.css` de cada componente. O `check.sh` recusa cor escrita direto em
-`src/components/`.
+`front-end/src/index.css`; o resto, no `styles.css` de cada componente. A etapa `front-cores` do `check.sh` recusa, em
+`.css`, `.js` e `.jsx` de `src/components/`, hexadecimal, `rgb(`/`hsl(` e nome de cor do CSS em propriedade de cor. Não vê valor
+em outra linha, nem arquivo fora de `src/components/`: aí a revisão é por leitura.
 
 ## Identidade
 A marca é o castor cozinheiro (`front-end/src/assets/castor.png`), com marrom, dourado, preto e creme. O tom é acolhedor

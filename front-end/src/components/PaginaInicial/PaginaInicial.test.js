@@ -252,6 +252,25 @@ describe('002 CA19: sessão vencida no meio do pedido', () => {
         expect(await screen.findByRole('button', { name: 'Arroz' })).toHaveAttribute('aria-pressed', 'false');
     });
 
+    test('pedido já gravado não volta marcado, mesmo se a sessão vencer com o aviso aberto', async () => {
+        let sessao = ok({ id: 1, nome: 'Igor' });
+        await abrir({
+            'get sessao': () => sessao,
+            'post pedido': ok({ id: 7, numero: 12 }, 201),
+            'post sessao': () => (sessao = ok({ id: 1, nome: 'Igor' })),
+        });
+        userEvent.click(await screen.findByRole('button', { name: 'Arroz' }));
+        userEvent.click(botao('Finalizar pedido'));
+        userEvent.click(botao('Confirmar'));
+        await screen.findByRole('heading', { name: 'Pedido nº 12 finalizado' });
+
+        sessao = sessaoVencida; // a janela volta ao foco, e a sessão é conferida
+        act(() => { window.dispatchEvent(new Event('focus')); });
+        await entrar();
+
+        expect(await screen.findByRole('link', { name: 'Fazer o primeiro pedido' })).toBeInTheDocument();
+    });
+
     test('voltar aos pedidos sem finalizar esquece a escolha', async () => {
         await abrir();
         userEvent.click(await screen.findByRole('button', { name: 'Arroz' }));
