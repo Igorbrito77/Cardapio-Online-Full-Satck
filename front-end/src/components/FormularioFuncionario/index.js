@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa';
 
 import './styles.css';
@@ -10,9 +10,16 @@ import Aviso from '../Aviso';
 import Cabecalho from '../Cabecalho';
 import CampoSenha from '../CampoSenha';
 
+/** Endereço da lista, na página em que a pessoa estava. */
+function useEnderecoDaLista() {
+    const pagina = useLocation().state?.pagina;
+    return pagina > 1 ? `/funcionarios?pagina=${pagina}` : '/funcionarios';
+}
+
 /** Os campos de uma conta. `enviar` recebe os dados e devolve a promessa da API, que é quem os valida. */
 function Formulario({ inicial, ajudaDaSenha, enviar, aviso }) {
     const navigate = useNavigate();
+    const lista = useEnderecoDaLista();
     const [nome, setNome] = useState(inicial.nome);
     const [email, setEmail] = useState(inicial.email);
     const [senha, setSenha] = useState('');
@@ -26,7 +33,7 @@ function Formulario({ inicial, ajudaDaSenha, enviar, aviso }) {
         setEnviando(true);
         try {
             const { data } = await enviar({ nome, email, senha });
-            navigate('/funcionarios', { state: { aviso: aviso(data) } });
+            navigate(lista, { state: { aviso: aviso(data) } });
         }
         catch (err) {
             setErro(lerMensagem(err, 'Não foi possível falar com o servidor. Tente de novo.'));
@@ -70,7 +77,7 @@ function Tela({ titulo, children }) {
         <>
             <Cabecalho />
             <main className="pagina">
-                <Link className="voltar" to="/funcionarios">
+                <Link className="voltar" to={useEnderecoDaLista()}>
                     <FaArrowLeft aria-hidden="true" /> Voltar
                 </Link>
                 <h1>{titulo}</h1>

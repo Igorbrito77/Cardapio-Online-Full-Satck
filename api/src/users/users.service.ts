@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, Not, QueryFailedError } from 'typeorm';
+import { type Pagina, paginar } from '../comum/paginacao';
 import { Sessao } from '../sessao/entities/sessao.entity';
 import { resumir } from '../sessao/token';
 import type {
@@ -18,7 +19,6 @@ import {
 
 export type Funcionario = Pick<User, 'id' | 'nome' | 'email' | 'ativo'>;
 
-const LIMITE = 500;
 const CAMPOS = { id: true, nome: true, email: true, ativo: true } as const;
 // Toda busca leva o perfil: para estes métodos, a conta de um administrador não existe.
 const FUNCIONARIO = { perfil: 'funcionario' } as const;
@@ -27,13 +27,16 @@ const FUNCIONARIO = { perfil: 'funcionario' } as const;
 export class UsersService {
   constructor(@InjectDataSource() private readonly banco: DataSource) {}
 
-  listar(): Promise<Funcionario[]> {
-    return this.banco.manager.find(User, {
-      select: CAMPOS,
-      where: FUNCIONARIO,
-      order: { nome: 'ASC', id: 'ASC' },
-      take: LIMITE,
-    });
+  async listar(pagina: number): Promise<Pagina<Funcionario>> {
+    const total = await this.banco.manager.countBy(User, FUNCIONARIO);
+    return paginar(pagina, total, (corte) =>
+      this.banco.manager.find(User, {
+        select: CAMPOS,
+        where: FUNCIONARIO,
+        order: { nome: 'ASC', id: 'ASC' },
+        ...corte,
+      }),
+    );
   }
 
   async buscar(id: number): Promise<Funcionario> {

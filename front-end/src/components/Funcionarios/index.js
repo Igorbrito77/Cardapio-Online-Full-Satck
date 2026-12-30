@@ -4,13 +4,14 @@ import { FaPlus } from 'react-icons/fa';
 
 import './styles.css';
 import api, { lerMensagem } from '../../services/api';
-import { useBusca } from '../../services/useBusca';
 import { useFocoDeVolta } from '../../services/useFocoDeVolta';
+import { useListaPaginada } from '../../services/useListaPaginada';
 import Aviso from '../Aviso';
 import Cabecalho from '../Cabecalho';
+import Paginacao from '../Paginacao';
 
 /** Uma conta. O erro fica nela, e não no topo da lista, que pode estar fora da tela. */
-function Funcionario({ funcionario, aoMudar }) {
+function Funcionario({ funcionario, pagina, aoMudar }) {
     const { id, nome, email, ativo } = funcionario;
     const [enviando, setEnviando] = useState(false);
     const [erro, setErro] = useState(null);
@@ -38,7 +39,14 @@ function Funcionario({ funcionario, aoMudar }) {
                 {ativo ? 'Ativo' : 'Desativado'}
             </span>
             <div className="funcionario-acoes">
-                <Link className="botao-secundario" to={`/funcionarios/${id}`} aria-label={`Editar ${nome}`}>Editar</Link>
+                <Link
+                    className="botao-secundario"
+                    to={`/funcionarios/${id}`}
+                    state={{ pagina }}
+                    aria-label={`Editar ${nome}`}
+                >
+                    Editar
+                </Link>
                 <button
                     ref={botao}
                     className="botao-secundario"
@@ -55,10 +63,13 @@ function Funcionario({ funcionario, aoMudar }) {
 }
 
 function Funcionarios() {
-    const { estado, dados: funcionarios, tentar, mudar } = useBusca('funcionario');
+    const { estado, dados, itens: funcionarios, tentar, mudar, titulo } = useListaPaginada('funcionario');
     const aviso = useLocation().state?.aviso;
 
-    const trocar = (novo) => mudar((atuais) => atuais.map((atual) => (atual.id === novo.id ? novo : atual)));
+    const trocar = (novo) => mudar((atuais) => ({
+        ...atuais,
+        itens: atuais.itens.map((atual) => (atual.id === novo.id ? novo : atual)),
+    }));
 
     return (
         <>
@@ -66,14 +77,14 @@ function Funcionarios() {
 
             <main className="pagina">
                 <div className="funcionarios-topo">
-                    <h1>Funcionários</h1>
-                    <Link className="botao-principal" to="/funcionarios/novo">
+                    <h1 ref={titulo} tabIndex={-1}>Funcionários</h1>
+                    <Link className="botao-principal" to="/funcionarios/novo" state={{ pagina: dados.pagina }}>
                         <FaPlus aria-hidden="true" /> Novo funcionário
                     </Link>
                 </div>
 
                 {aviso && <Aviso>{aviso}</Aviso>}
-                {estado === 'carregando' && <Aviso>Carregando funcionários...</Aviso>}
+                {estado === 'carregando' && funcionarios.length === 0 && <Aviso>Carregando funcionários...</Aviso>}
                 {estado === 'erro' && (
                     <Aviso tipo="erro" acao="Tentar de novo" aoAgir={tentar}>
                         Não foi possível carregar os funcionários.
@@ -84,12 +95,18 @@ function Funcionarios() {
                 )}
 
                 {funcionarios.length > 0 && (
-                    <ul className="funcionarios">
+                    <ul className="funcionarios" aria-busy={estado === 'carregando'}>
                         {funcionarios.map((funcionario) => (
-                            <Funcionario key={funcionario.id} funcionario={funcionario} aoMudar={trocar} />
+                            <Funcionario
+                                key={funcionario.id}
+                                funcionario={funcionario}
+                                pagina={dados.pagina}
+                                aoMudar={trocar}
+                            />
                         ))}
                     </ul>
                 )}
+                <Paginacao {...dados} nome="funcionários" />
             </main>
         </>
     );

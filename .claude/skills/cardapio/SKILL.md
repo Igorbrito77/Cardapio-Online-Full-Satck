@@ -23,6 +23,7 @@ existem. Cadastro de cardápio e de alimento, preço, alteração e cancelamento
 | Número do pedido | Sequencial e ano, como 007/2026. Vale para todos os usuários e recomeça a cada ano |
 | Resumo do dia | Porções de cada item pedidas hoje e total de pedidos, sem dizer de quem |
 | Dia e ano | Sempre os de Brasília |
+| Pedidos de exemplo | Os 55 de 2025, dos cinco funcionários de exemplo. Vêm de migration, e não de uso real |
 
 ## Invariantes
 1. Pedido tem pelo menos um alimento.
@@ -30,14 +31,17 @@ existem. Cadastro de cardápio e de alimento, preço, alteração e cancelamento
 3. Pedido pertence a um usuário, e só ele vê os próprios pedidos.
 4. Pedido só aparece como finalizado depois que a API confirma a gravação.
 
+## Decisões tomadas
+- O administrador redefine a senha de um funcionário e, com ela, poderia entrar como ele e ver os pedidos. Isso é aceito
+  (30/12/2026): é a única saída para quem esquece a senha, e a pessoa percebe, porque a dela para de funcionar. A invariante 3
+  continua valendo para todo o resto: nenhuma tela ou endpoint mostra ao administrador os pedidos de outra pessoa.
+
 ## Decisões em aberto
 Não invente a resposta. Pergunte ao escrever a spec que tocar no tema.
 - O cardápio muda a cada dia? Hoje a data aparece no título, mas os alimentos são sempre os mesmos.
 - Há horário limite para pedir? Dá para alterar ou cancelar? Hoje, quem erra o pedido só pede de novo no dia seguinte.
 - O pedido tem preço? A primeira versão da tela o mostrava, em código comentado.
 - Quem entrega o prato precisa saber de quem ele é? O resumo do dia não diz, por causa da invariante 3.
-- O administrador redefine a senha de um funcionário, e com ela pode entrar como ele e ver os pedidos, o que contorna a
-  invariante 3. Isso é aceito ou precisa ser impedido?
 
 ## Armadilhas
 1. O pedido é gravado em UTC, em coluna `timestamp` sem fuso: às 21h de Brasília, o banco já está no dia seguinte.

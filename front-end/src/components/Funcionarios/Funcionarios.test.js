@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import App from '../../App';
-import { ok, recusa, semResposta, simularApi } from '../../testes/apiFalsa';
+import { ok, paginado, recusa, semResposta, simularApi } from '../../testes/apiFalsa';
 
 const maria = { id: 3, nome: 'Maria', email: 'maria@gmail.com', ativo: true };
 const caio = { id: 5, nome: 'Caio', email: 'caio@gmail.com', ativo: false };
@@ -10,8 +10,8 @@ const caio = { id: 5, nome: 'Caio', email: 'caio@gmail.com', ativo: false };
 function abrir(endereco, respostas = {}) {
     const chamadas = simularApi({
         'get sessao': ok({ id: 6, nome: 'Administrador', perfil: 'administrador' }),
-        'get pedido': ok([]),
-        'get funcionario': ok([caio, maria]),
+        'get pedido': paginado([]),
+        'get funcionario': paginado([caio, maria]),
         'get funcionario/3': ok(maria),
         ...respostas,
     });
@@ -34,7 +34,7 @@ function preencher(valores) {
 test('003 CA08: pelo menu, o administrador cadastra e vê a conta na lista', async () => {
     let lista = [caio, maria];
     const chamadas = abrir('/pedidos', {
-        'get funcionario': () => ok(lista),
+        'get funcionario': () => paginado(lista),
         'post funcionario': ({ nome, email }) => {
             const ana = { id: 7, nome, email, ativo: true };
             lista = [ana, ...lista];
@@ -141,8 +141,35 @@ test('lista vazia e falha na busca', async () => {
     let resposta = semResposta;
     abrir('/funcionarios', { 'get funcionario': () => resposta });
     const tentar = await screen.findByRole('button', { name: 'Tentar de novo' });
-    resposta = ok([]);
+    resposta = paginado([]);
     userEvent.click(tentar);
     expect(await screen.findByText('Ainda não há funcionários cadastrados.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Novo funcionário' })).toBeInTheDocument();
+});
+
+test('003 CA36: quem edita ou desativa uma conta da página 2 continua nela', async () => {
+    const chamadas = abrir('/funcionarios?pagina=2', {
+        'get funcionario': (_dados, consulta) => (consulta === 'pagina=2'
+            ? paginado([maria], { total: 11, pagina: 2, paginas: 2 })
+            : paginado([caio], { total: 11, paginas: 2 })),
+        'put funcionario/3': ok(maria),
+        'put funcionario/3/ativo': ({ ativo }) => ok({ ...maria, ativo }),
+    });
+    userEvent.click(await screen.findByRole('button', { name: 'Desativar Maria' }));
+    expect(await screen.findByRole('button', { name: 'Reativar Maria' })).toBeInTheDocument();
+    expect(screen.getByText('11 funcionários')).toBeInTheDocument();
+
+    userEvent.click(screen.getByRole('link', { name: 'Editar Maria' }));
+    await screen.findByLabelText('Nome');
+    expect(screen.getByRole('link', { name: 'Voltar' })).toHaveAttribute('href', '/funcionarios?pagina=2');
+    userEvent.click(botao('Salvar'));
+    expect(await screen.findByText('Conta de Maria atualizada.')).toBeInTheDocument();
+    expect(await screen.findByText('Página 2 de 2')).toBeInTheDocument();
+    expect(chamadas.filter(({ rota }) => rota === 'get funcionario').map(({ consulta }) => consulta))
+        .toEqual(['pagina=2', 'pagina=2']);
+
+    // A mensagem é da edição: ao trocar de página, ela sai.
+    userEvent.click(screen.getByRole('link', { name: 'Anterior' }));
+    expect(await screen.findByText('Página 1 de 2')).toBeInTheDocument();
+    expect(screen.queryByText(/atualizada/)).not.toBeInTheDocument();
 });

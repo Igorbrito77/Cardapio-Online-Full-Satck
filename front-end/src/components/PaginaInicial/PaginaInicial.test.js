@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 
 import App from '../../App';
-import { ok, recusa, semResposta, sessaoVencida, simularApi } from '../../testes/apiFalsa';
+import { ok, paginado, recusa, semResposta, sessaoVencida, simularApi } from '../../testes/apiFalsa';
 
 const alimentos = [
     ['Arroz', 'Acompanhamento'], ['Feijão', 'Acompanhamento'], ['Lasanha', 'Proteína'], ['Peixe frito', 'Proteína'],
@@ -16,7 +16,8 @@ async function abrir(respostas = {}) {
     const chamadas = simularApi({
         'get sessao': ok({ id: 1, nome: 'Igor' }),
         'get alimento': ok(alimentos),
-        'get pedido': ok([]),
+        'get pedido': paginado([]),
+        'get pedido/hoje': ok({ numero: null }),
         ...respostas,
     });
     window.history.pushState(null, '', '/lista');
@@ -198,11 +199,12 @@ test('se o cardápio não carregar, avisa e tenta de novo', async () => {
     expect(await screen.findByRole('button', { name: 'Arroz' })).toBeInTheDocument();
 });
 
-test('003 CA30: quem já pediu hoje não monta outro', async () => {
-    await abrir({ 'get pedido': ok([{ id: 7, numero: '007/2026', de_hoje: true, alimentos: [] }]) });
+test('003 CA30 e CA37: quem já pediu hoje não monta outro, e o histórico não é buscado', async () => {
+    const chamadas = await abrir({ 'get pedido/hoje': ok({ numero: '007/2026' }) });
     expect(await screen.findByText(/Você já fez o pedido de hoje: nº 007\/2026\./)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Arroz' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Finalizar pedido' })).not.toBeInTheDocument();
+    expect(chamadas.map(({ rota }) => rota)).not.toContain('get pedido');
 });
 
 test('003 CA28: se o pedido foi feito em outra aba, a recusa cita o número', async () => {
@@ -220,10 +222,10 @@ test('003 CA28: se o pedido foi feito em outra aba, a recusa cita o número', as
 
 test('se não der para saber dos pedidos, avisa e busca só o que falhou', async () => {
     let resposta = semResposta;
-    const chamadas = await abrir({ 'get pedido': () => resposta });
+    const chamadas = await abrir({ 'get pedido/hoje': () => resposta });
     const tentar = await screen.findByRole('button', { name: 'Tentar de novo' });
     expect(screen.queryByRole('button', { name: 'Arroz' })).not.toBeInTheDocument();
-    resposta = ok([]);
+    resposta = ok({ numero: null });
     userEvent.click(tentar);
     expect(await screen.findByRole('button', { name: 'Arroz' })).toBeInTheDocument();
     expect(chamadas.filter(({ rota }) => rota === 'get alimento')).toHaveLength(1);

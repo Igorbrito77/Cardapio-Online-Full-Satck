@@ -23,7 +23,7 @@ const CATEGORIAS = [
 function PaginaInicial() {
     const navigate = useNavigate();
     const cardapio = useBusca('alimento');
-    const historico = useBusca('pedido'); // para avisar antes de a pessoa montar um segundo pedido no dia
+    const hoje = useBusca('pedido/hoje'); // para avisar antes de a pessoa montar um segundo pedido no dia
     const alimentos = cardapio.dados;
     const { lerEscolhaGuardada, anotarEscolha } = useSessao();
     const [selecionados, setSelecionados] = useState(lerEscolhaGuardada); // ids, de todas as categorias
@@ -33,12 +33,12 @@ function PaginaInicial() {
     // Se a sessão vencer aqui, a escolha volta quando o mesmo usuário entrar. Ao sair da tela, ela é esquecida.
     useEffect(() => anotarEscolha(selecionados), [selecionados, anotarEscolha]);
 
-    const buscas = [cardapio, historico];
+    const buscas = [cardapio, hoje];
     const pronto = buscas.every(({ estado }) => estado === 'pronto');
     const falhou = buscas.some(({ estado }) => estado === 'erro');
     const tentar = () => buscas.forEach((busca) => busca.estado === 'erro' && busca.tentar());
 
-    const deHoje = historico.dados.find(({ de_hoje }) => de_hoje);
+    const deHoje = hoje.dados.numero;
     const vazio = pronto && !deHoje && alimentos.length === 0;
     const temItens = pronto && !deHoje && !vazio;
 
@@ -79,7 +79,7 @@ function PaginaInicial() {
                         Não foi possível carregar o cardápio.
                     </Aviso>
                 )}
-                {pronto && deHoje && <Aviso>Você já fez o pedido de hoje: nº&nbsp;{deHoje.numero}. Amanhã tem mais.</Aviso>}
+                {pronto && deHoje && <Aviso>Você já fez o pedido de hoje: nº&nbsp;{deHoje}. Amanhã tem mais.</Aviso>}
                 {vazio && <Aviso acao="Tentar de novo" aoAgir={tentar}>O cardápio ainda não tem itens.</Aviso>}
 
                 {temItens && (

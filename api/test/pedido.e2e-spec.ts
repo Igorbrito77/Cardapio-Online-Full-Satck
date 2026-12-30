@@ -1,6 +1,7 @@
 import * as request from 'supertest';
 import { DataSource } from 'typeorm';
 import type {
+  Historico,
   PedidoDoHistorico,
   ResumoDoDia,
 } from '../src/pedido/pedido.service';
@@ -21,9 +22,14 @@ describe('Pedido (e2e)', () => {
 
   const pedir = (cookie: string, corpo: object) =>
     api().post('/pedido').set('Cookie', cookie).send(corpo);
+  const buscarPagina = async (cookie: string, consulta = '') =>
+    (await api().get(`/pedido${consulta}`).set('Cookie', cookie).expect(200))
+      .body as Historico;
   const historico = async (cookie: string) =>
-    (await api().get('/pedido').set('Cookie', cookie).expect(200))
-      .body as PedidoDoHistorico[];
+    (await buscarPagina(cookie)).itens;
+  const deHoje = async (cookie: string) =>
+    (await api().get('/pedido/hoje').set('Cookie', cookie).expect(200))
+      .body as { numero: string | null };
   const gravados = async () => {
     const [totais] = await banco.query<{ pedidos: number; itens: number }[]>(
       `SELECT (SELECT count(*)::int FROM pedido) AS pedidos,
@@ -78,7 +84,89 @@ describe('Pedido (e2e)', () => {
     const [recente, antigo] = await historico(igor);
     expect(nomes(recente)).toEqual(['Feijão']);
     expect([antigo.numero, recente.numero]).toEqual(['001/2026', '002/2026']);
-    expect([antigo.de_hoje, recente.de_hoje]).toEqual([false, true]);
+    expect((await buscarPagina(igor)).pedido_de_hoje).toBe('002/2026');
+  });
+
+  describe('em páginas', () => {
+    /** Um pedido por dia para a pessoa, em 2026, com o primeiro em 01/03 ao meio-dia de Brasília. */
+    const criarPedidos = (usuarioId: number, quantos: number) =>
+      banco.query(
+        `INSERT INTO pedido (data, usuario_id, sequencial, ano)
+         SELECT timestamp '2026-02-28 15:00' + interval '1 day' * n, $1, $1 * 1000 + n, 2026
+         FROM generate_series(1, $2::int) AS n`,
+        [usuarioId, quantos],
+      );
+
+    it('003 CA34: 10 por vez, do mais recente ao mais antigo, só os da pessoa', async () => {
+      await criarPedidos(1, 23);
+      await criarPedidos(2, 11);
+      const paginas = [
+        await buscarPagina(igor),
+        await buscarPagina(igor, '?pagina=2'),
+        await buscarPagina(igor, '?pagina=3&por_pagina=50'),
+      ];
+
+      expect(paginas.map(({ itens }) => itens.length)).toEqual([10, 10, 3]);
+      paginas.forEach(({ total, pagina, paginas }, i) =>
+        expect({ total, pagina, paginas }).toEqual({
+          total: 23,
+          pagina: i + 1,
+          paginas: 3,
+        }),
+      );
+      const numeros = paginas.flatMap(({ itens }) =>
+        itens.map(({ numero }) => numero),
+      );
+      expect(numeros).toEqual(
+        Array.from({ length: 23 }, (_, i) => `${1023 - i}/2026`),
+      );
+    });
+
+    it('com exatamente 10 pedidos, há uma página só', async () => {
+      await criarPedidos(1, 10);
+      expect(await buscarPagina(igor)).toMatchObject({ total: 10, paginas: 1 });
+    });
+
+    it('003 CA35: página maior que a última devolve a última', async () => {
+      await criarPedidos(1, 23);
+      const ultima = await buscarPagina(igor, '?pagina=3');
+      expect(await buscarPagina(igor, '?pagina=99')).toEqual(ultima);
+      expect(await buscarPagina(igor, '?pagina=1e300')).toEqual(ultima);
+    });
+
+    it.each(['0', '-1', '1.5', 'abc', '', '1&pagina=2', 'Infinity'])(
+      '003 CA35: recusa a página "%s"',
+      async (pagina) => {
+        const resposta = await api()
+          .get(`/pedido?pagina=${pagina}`)
+          .set('Cookie', igor)
+          .expect(400);
+        expect(resposta.body).toEqual({
+          statusCode: 400,
+          codigo: 'DADOS_INVALIDOS',
+          message: 'A página é inválida.',
+        });
+      },
+    );
+
+    it('003 CA37: o pedido de hoje é avisado em qualquer página, no dia de Brasília', async () => {
+      await criarPedidos(1, 12); // o último é de 12/03
+      expect((await buscarPagina(igor)).pedido_de_hoje).toBeNull();
+      expect(await deHoje(igor)).toEqual({ numero: null });
+
+      acertarRelogio('2026-03-13T02:00:00Z'); // 12/03, 23h
+      igor = await entrar(app);
+      const segunda = await buscarPagina(igor, '?pagina=2');
+      expect(segunda.itens).toHaveLength(2);
+      expect(segunda.pedido_de_hoje).toBe('1012/2026');
+      expect(await deHoje(igor)).toEqual({ numero: '1012/2026' });
+      const joao = await entrar(app, 'joao@gmail.com');
+      expect(await deHoje(joao)).toEqual({ numero: null });
+
+      acertarRelogio('2026-03-13T03:05:00Z'); // 13/03, 0h05
+      igor = await entrar(app);
+      expect(await deHoje(igor)).toEqual({ numero: null });
+    });
   });
 
   it.each([
@@ -155,6 +243,7 @@ describe('Pedido (e2e)', () => {
 
     expect(criar.body).toMatchObject({ codigo: 'SEM_SESSAO' });
     expect(listar.body).toEqual(criar.body);
+    await api().get('/pedido/hoje').expect(401);
     expect(await gravados()).toEqual({ pedidos: 0, itens: 0 });
   });
 
@@ -168,7 +257,10 @@ describe('Pedido (e2e)', () => {
     expect(await historico(joao)).toEqual([]);
     expect(await historico(igor)).toHaveLength(1);
     await api().get('/pedido/2').set('Cookie', igor).expect(404);
-    await api().get('/pedido?usuario_id=1').set('Cookie', joao).expect(200, []);
+    expect(await buscarPagina(joao, '?usuario_id=1')).toMatchObject({
+      itens: [],
+      total: 0,
+    });
   });
 
   it('CA16: se a gravação dos itens falhar, não sobra pedido', async () => {

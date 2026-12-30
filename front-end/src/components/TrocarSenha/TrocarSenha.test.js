@@ -2,12 +2,12 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import App from '../../App';
-import { ok, recusa, simularApi } from '../../testes/apiFalsa';
+import { ok, paginado, recusa, simularApi } from '../../testes/apiFalsa';
 
 async function trocar(resposta) {
     const chamadas = simularApi({
         'get sessao': ok({ id: 4, nome: 'Melissa', perfil: 'funcionario' }),
-        'get pedido': ok([]),
+        'get pedido': paginado([]),
         'put senha': resposta,
     });
     window.history.pushState(null, '', '/pedidos');

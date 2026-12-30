@@ -66,6 +66,12 @@ a {
     line-height: 1.2;
 }
 
+/* Lista à espera da próxima página. A demora evita piscar quando a resposta é rápida. */
+[aria-busy='true'] {
+    opacity: 0.6;
+    transition: opacity 0.2s 0.3s;
+}
+
 /* A ação que a tela quer que a pessoa faça: uma por vez. */
 .botao-principal, .botao-secundario {
     display: inline-flex;

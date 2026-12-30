@@ -14,7 +14,7 @@ Atualmente, é uma aplicação pequena, desenvolvida apenas para integrar front-
 <img src="/front-end/public/prints_readme/tela5.png" alt="Janela que confirma os itens antes de enviar o pedido">
 
 ### Pedidos anteriores
-<img src="/front-end/public/prints_readme/tela2.png" alt="Lista de pedidos com número, data e itens">
+<img src="/front-end/public/prints_readme/tela2.png" alt="Página 2 de 3 da lista de pedidos, com número, data e itens de cada um">
 
 ### Área do administrador
 <img src="/front-end/public/prints_readme/tela9.png" alt="Resumo do dia, com o total de pedidos e as porções de cada item por categoria">
@@ -34,7 +34,7 @@ O front-end foi desenvolvido com **ReactJS**. A interface permite:
 
 - Autenticação de usuários  
 - Montagem do prato com seleção de itens  
-- Visualização de pedidos anteriores  
+- Visualização de pedidos anteriores, 10 por página  
 - Troca da própria senha  
 - Cadastro, edição e desativação de funcionários, pelo administrador  
 - Resumo do dia, com as porções de cada item, para o administrador  
@@ -101,6 +101,9 @@ O banco já vem com estas contas, todas com a senha `123`:
 | **Funcionário** | `caio@gmail.com` | Idem |
 
 Cada conta faz **um pedido por dia**, no horário de Brasília. Para testar mais pedidos, entre com outra.
+
+Os funcionários já vêm com pedidos de exemplo, de novembro e dezembro de 2025. Igor, Maria e João têm mais de 10, o que
+mostra a lista em páginas.
 
 ### Cadastrar um funcionário
 

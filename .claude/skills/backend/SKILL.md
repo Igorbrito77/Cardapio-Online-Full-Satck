@@ -32,7 +32,8 @@ Na dúvida sobre o framework, consulte https://docs.nestjs.com/llms.txt em vez d
 8. Segredo novo NUNCA é commitado: fica no `.env`, entra no compose como `${NOME:?mensagem}` e no `.env.example` com
    valor fictício.
 9. `synchronize` NUNCA é ligado.
-10. Listagem nova tem limite no banco e ordem com desempate por `id`.
+10. Listagem nova vem em páginas, com `PaginaDto` e `paginar`, de `comum/paginacao.ts`, e ordem com desempate por `id`. O
+    tamanho da página é fixo na API: quem chama não o escolhe.
 
 ## Mudar o banco
 O esquema muda por migration do TypeORM. `api/sql/*.sql` é o ponto de partida, só roda em banco novo e não muda mais.
@@ -54,12 +55,15 @@ O esquema muda por migration do TypeORM. `api/sql/*.sql` é o ponto de partida, 
 - No e2e, `subirApi` aplica as migrations antes dos testes: `alimento.url` já é `/fotos/<nome>.jpg`, caminho relativo servido pelo front, que sai na resposta como `foto_url`.
 - `test/apoio.ts` tem `subirApi`, `entrar`, que devolve o cookie, `limparPedidosESessoes`, `restaurarContas` e
   `acertarRelogio`, para regra que depende do dia. A sessão também segue esse relógio: entre de novo depois de acertá-lo.
+- As migrations criam pedidos de exemplo em 2025. Teste que conta pedidos chama `limparPedidosESessoes` antes, e o de migration
+  olha só os que ele inseriu.
 - Cada login leva cerca de 200 ms, pelo custo do hash. Em arquivo com muitos testes, reaproveite a sessão.
 
 ## Pendências conhecidas
 Não são achado em diff que não toque nelas; ao tocar, corrija ou pergunte.
 - 8: usuário e senha do banco estão no `docker-compose.yml`. São os da máquina local.
-- 10: `GET /pedido` e `GET /alimento` devolvem a lista inteira. O de alimento já ordena por `id`, mas não tem limite.
+- 10: `GET /alimento` devolve o cardápio inteiro, de propósito: são 16 itens fixos, e a tela precisa de todos. Se o cadastro
+  de alimento for criado, reveja.
 - Antes de publicar: trocar a senha do administrador de exemplo, que está no `README.md`, limitar as tentativas de login e
   pôr `Secure` no cookie. Hoje o sistema só roda em `http`, na máquina local.
 

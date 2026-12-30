@@ -28,12 +28,13 @@ describe('Migrations (e2e)', () => {
       `INSERT INTO pedido_alimento (pedido_id, alimento_id) VALUES (1, 2), (1, 5), (2, 9)`,
     );
     await banco.query(`UPDATE usuario SET senha = 'çá 😀' WHERE id = 2`);
+    // Só o que já existia: a última migration acrescenta os pedidos de exemplo.
     const fotografar = async () => ({
       pedidos: await banco.query<unknown>(
-        'SELECT id, data, usuario_id FROM pedido ORDER BY id',
+        'SELECT id, data, usuario_id FROM pedido WHERE id <= 2 ORDER BY id',
       ),
       itens: await banco.query<unknown>(
-        'SELECT * FROM pedido_alimento ORDER BY id',
+        'SELECT * FROM pedido_alimento WHERE id <= 3 ORDER BY id',
       ),
       usuarios: await banco.query<unknown>(
         'SELECT id, nome, email FROM usuario WHERE id <= 5 ORDER BY id',
@@ -123,13 +124,16 @@ describe('Migrations (e2e)', () => {
         (5, 50, '2026-12-30 02:18', 1), -- 29/12 em Brasília, como o anterior
         (6, 60, '2026-12-28 15:12', 2),
         (7, 70, '2027-01-01 02:59', 2), -- 31/12/2026, 23h59
-        (8, 80, '2027-01-01 03:00', 3)
+        (8, 80, '2027-01-01 03:00', 3);
+      SELECT setval('pedido_id_seq', 8);
     `);
     await banco.runMigrations();
 
     const pedidos = await banco.query<
       { id: number; sequencial: number; ano: number }[]
-    >('SELECT id, sequencial, ano FROM pedido ORDER BY ano, sequencial');
+    >(
+      'SELECT id, sequencial, ano FROM pedido WHERE id <= 8 ORDER BY ano, sequencial',
+    );
     expect(
       pedidos.map(({ id, sequencial, ano }) => [id, sequencial, ano]),
     ).toEqual([
@@ -140,7 +144,9 @@ describe('Migrations (e2e)', () => {
       [8, 1, 2027],
     ]);
     expect(
-      await banco.query('SELECT ano, ultimo FROM numeracao_pedido ORDER BY 1'),
+      await banco.query(
+        'SELECT ano, ultimo FROM numeracao_pedido WHERE ano > 2025 ORDER BY 1',
+      ),
     ).toEqual([
       { ano: 2026, ultimo: 4 },
       { ano: 2027, ultimo: 1 },
@@ -150,5 +156,59 @@ describe('Migrations (e2e)', () => {
         `INSERT INTO pedido (data, usuario_id, sequencial, ano) VALUES (now(), 1, 4, 2026)`,
       ),
     ).rejects.toThrow('UQ_pedido_numero');
+  });
+
+  it('003 CA38: os pedidos de exemplo seguem as regras e continuam a numeração de 2025', async () => {
+    await banco.query(
+      `INSERT INTO pedido (data, usuario_id) VALUES ('2025-12-29 15:00', 1)`,
+    );
+    await banco.runMigrations();
+
+    const porPessoa = await banco.query<{ nome: string; total: number }[]>(`
+      SELECT u.nome, count(*)::int AS total
+      FROM pedido p JOIN usuario u ON u.id = p.usuario_id
+      GROUP BY u.id ORDER BY u.id
+    `);
+    expect(porPessoa).toEqual([
+      { nome: 'Igor', total: 24 }, // com o que ele já tinha
+      { nome: 'João', total: 12 },
+      { nome: 'Maria', total: 14 },
+      { nome: 'Melissa', total: 4 },
+      { nome: 'Caio', total: 2 },
+    ]);
+
+    const [numeros] = await banco.query<object[]>(`
+      SELECT min(sequencial) AS primeiro, max(sequencial) AS ultimo, count(*)::int AS total,
+             (SELECT json_agg(n) FROM numeracao_pedido n) AS contagem
+      FROM pedido
+    `);
+    expect(numeros).toEqual({
+      primeiro: 1,
+      ultimo: 56,
+      total: 56,
+      contagem: [{ ano: 2025, ultimo: 56 }],
+    });
+
+    const dias = await banco.query<{ dia: string }[]>(`
+      SELECT (data AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')::date AS dia
+      FROM pedido GROUP BY usuario_id, 1 HAVING count(*) > 1
+    `);
+    expect(dias).toEqual([]);
+
+    // O pedido 1 é o que já existia, inserido sem itens.
+    const foraDaRegra = await banco.query<unknown[]>(`
+      SELECT p.id FROM pedido p
+      LEFT JOIN pedido_alimento pa ON pa.pedido_id = p.id
+      LEFT JOIN alimento a ON a.id = pa.alimento_id
+      LEFT JOIN categoria c ON c.id = a.categoria_id
+      WHERE p.id > 1
+      GROUP BY p.id
+      HAVING count(pa.id) = 0
+        OR count(pa.id) <> count(DISTINCT pa.alimento_id)
+        OR count(*) FILTER (WHERE c.nome = 'Proteína') > 1
+        OR count(*) FILTER (WHERE c.nome = 'Bebida') > 1
+        OR count(*) FILTER (WHERE c.nome = 'Sobremesa') > 1
+    `);
+    expect(foraDaRegra).toEqual([]);
   });
 });

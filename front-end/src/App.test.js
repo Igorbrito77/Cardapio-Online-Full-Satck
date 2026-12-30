@@ -2,9 +2,14 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import userEvent from '@testing-library/user-event';
 
 import App from './App';
-import { ok, recusa, semResposta, semSessao, sessaoVencida, simularApi } from './testes/apiFalsa';
+import { ok, paginado, recusa, semResposta, semSessao, sessaoVencida, simularApi } from './testes/apiFalsa';
 
-const logado = { 'get sessao': ok({ id: 1, nome: 'Igor' }), 'get pedido': ok([]), 'get alimento': ok([]) };
+const logado = {
+    'get sessao': ok({ id: 1, nome: 'Igor' }),
+    'get pedido': paginado([]),
+    'get pedido/hoje': ok({ numero: null }),
+    'get alimento': ok([]),
+};
 
 function abrir(endereco) {
     window.history.pushState(null, '', endereco);
@@ -195,7 +200,7 @@ test('CA09: com a sessão vencida, "Novo pedido" leva ao login, e não ao cardá
     simularApi({
         ...logado,
         'get sessao': () => sessao,
-        'get pedido': ok([{ id: 1, numero: '071/2026', data: '2026-12-29T12:00:00.000Z', alimentos: [{ id: 1, nome: 'Arroz' }] }]),
+        'get pedido': paginado([{ id: 1, numero: '071/2026', data: '2026-12-29T12:00:00.000Z', alimentos: [{ id: 1, nome: 'Arroz' }] }]),
     });
     abrir('/pedidos');
     await screen.findByText(/71/);
@@ -208,13 +213,13 @@ test('CA09: com a sessão vencida, "Novo pedido" leva ao login, e não ao cardá
 
 test('se outra aba trocou de usuário, a volta à janela mostra o nome e os pedidos dele', async () => {
     let sessao = ok({ id: 1, nome: 'Igor' });
-    let pedidos = ok([{ id: 1, numero: '071/2026', data: '2026-12-29T12:00:00.000Z', alimentos: [{ id: 1, nome: 'Arroz' }] }]);
+    let pedidos = paginado([{ id: 1, numero: '071/2026', data: '2026-12-29T12:00:00.000Z', alimentos: [{ id: 1, nome: 'Arroz' }] }]);
     simularApi({ ...logado, 'get sessao': () => sessao, 'get pedido': () => pedidos });
     abrir('/pedidos');
     await screen.findByText('Pedido nº 071/2026');
 
     sessao = ok({ id: 2, nome: 'João' });
-    pedidos = ok([]);
+    pedidos = paginado([]);
     fireEvent.focus(window);
     expect(await screen.findByRole('button', { name: 'João' })).toBeInTheDocument();
     expect(await screen.findByText(/Você ainda não fez pedidos/)).toBeInTheDocument();

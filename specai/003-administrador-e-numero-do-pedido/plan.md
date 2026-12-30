@@ -20,15 +20,16 @@ Spec: `specai/003-administrador-e-numero-do-pedido/spec.md`
 | `PUT /senha` | Quem está logado | Troca a própria senha |
 | `POST` e `GET /sessao` | | Passam a devolver também o `perfil` |
 | `POST /pedido` | | `numero` vira texto, "007/2026". Recusa o segundo do dia |
-| `GET /pedido` | | `numero` em texto, e cada pedido diz se é `de_hoje` |
+| `GET /pedido` | | `numero` em texto, em páginas e com `pedido_de_hoje` (fase 7) |
+| `GET /pedido/hoje` | Quem está logado | `{ numero }` do pedido de hoje, ou `null` (fase 7) |
 
   Erros novos: 403 `SEM_PERMISSAO`, 404 `FUNCIONARIO_NAO_ENCONTRADO`, 409 `EMAIL_EM_USO`, 409 `JA_PEDIU_HOJE` e 400
   `SENHA_ATUAL_INCORRETA`.
 - **Front:** telas novas em `/funcionarios`, `/funcionarios/novo`, `/funcionarios/:id`, `/resumo` e `/senha`. Mudam o login,
   o menu do cabeçalho, os pedidos anteriores, o cardápio e a confirmação. Peças novas: `Janela`, `CampoSenha` e
   `RotaDeAdministrador`.
-- **Volume e limites:** `numeracao_pedido` ganha uma linha por ano. A lista de funcionários vem com até 500 contas, sem
-  paginação. O resumo tem no máximo uma linha por alimento.
+- **Volume e limites:** `numeracao_pedido` ganha uma linha por ano. As listas de pedidos e de funcionários vêm de
+  10 em 10 (fase 7). O resumo tem no máximo uma linha por alimento.
 - **Invariantes tocadas:** `cardapio` 1 e 2 não mudam. A 3 vale também para o administrador: o resumo só tem quantidades, e
   nenhum endpoint devolve pedido de outra pessoa. A 4 não muda. Nenhuma precisa ser alterada.
 
@@ -45,7 +46,7 @@ Spec: `specai/003-administrador-e-numero-do-pedido/spec.md`
   envios simultâneos passam um de cada vez, e o segundo já enxerga o primeiro. A recusa devolve o número. Um índice único
   por usuário e dia não serve, porque Igor já tem dois pedidos em 29/12.
 - **D6 - O dia de Brasília é calculado em um só lugar,** `api/src/comum/dia.ts`, com o fuso `America/Sao_Paulo`. O front não
-  refaz a conta: usa `de_hoje`. A coluna `data` continua em UTC.
+  refaz a conta: usa `pedido_de_hoje`. A coluna `data` continua em UTC.
 - **D7 - A API monta "007/2026".** O front só mostra o texto.
 - **D8 - `ConfirmarPedido` cede a janela para um componente `Janela`:** foco, Tab, Esc e cortina. O aviso do login usa a
   mesma peça, em vez de copiar esse código.
@@ -129,6 +130,19 @@ Branch `feature/003-administrador-e-numero-do-pedido`, a partir da `feature/002-
 - [x] Subir com um banco novo, em um projeto separado do compose, e seguir o `README.md` do começo (CA21, CA22)
 - [x] `./scripts/check.sh` verde
 
+### Fase 7: Listas em páginas e pedidos de exemplo
+> Atende: RN33 a RN38. Pedida depois da revisão, para resolver o histórico sem limite
+
+- [x] `comum/paginacao.ts`: 10 por página, valor fixo na API, com a página validada por DTO. `GET /pedido` e `GET /funcionario`
+  passam a devolver `{ itens, total, pagina, paginas }`, com a contagem e o corte feitos no banco
+- [x] `GET /pedido` ganha `pedido_de_hoje`, no lugar do `de_hoje` de cada item, que só serviria na página 1. `GET /pedido/hoje`,
+  novo, atende o cardápio, que antes buscava o histórico inteiro
+- [x] Migration `PedidosDeExemplo`, só com inclusões: em 2025, para a sequência de 2026 não mudar. Ensaio em uma cópia do banco,
+  backup e comparação antes e depois
+- [x] Front: `useListaPaginada`, com a página no endereço, e o componente `Paginacao`, em `ListaPedido` e `Funcionarios`
+- [x] Testes: CA34 a CA38. Telas conferidas em 320, 375, 768 e 1280 px, e só com o teclado
+- [x] `README.md`, skills e `./scripts/check.sh` verde
+
 ## Onde cada critério é provado
 | Critério | Teste automático | Navegador |
 |---|---|---|
@@ -141,6 +155,8 @@ Branch `feature/003-administrador-e-numero-do-pedido`, a partir da `feature/002-
 | CA23 | fases 2 e 5 | |
 | CA32, CA33 | fase 5 | fase 5 |
 | CA21, CA22 | | fase 6 |
+| CA34, CA35, CA36, CA37 | fase 7 | fase 7 |
+| CA38 | fase 7 | |
 
 ## Verificação e colheita
 - [x] `revisor-aceite`: os 33 critérios passaram em execução; uma falha na RN12, corrigida
@@ -163,10 +179,12 @@ Corrigido depois da revisão:
 - Foco perdido em "Entrar" depois de um erro, e detalhes que faltavam no Swagger.
 - Quem já pediu em outra aba via "Confirmar" de novo. Agora a janela leva aos pedidos.
 
-Para decidir:
-- O administrador pode redefinir a senha de alguém, entrar como essa pessoa e ver os pedidos dela (RN04 e RN11).
-- `GET /pedido` devolve o histórico inteiro, e a tela do cardápio também o busca.
+Na fase 7, a medição achou rolagem horizontal em 320 px na lista de funcionários, corrigida: no celular, "Página 2 de 3" fica
+acima dos botões.
+
+Decidido depois da revisão:
+- O administrador pode redefinir a senha de alguém, entrar como essa pessoa e ver os pedidos dela (RN04 e RN11). Aceito pelo
+  dono do projeto em 30/12/2026 e registrado na skill `cardapio`.
 
 Ressalvas aceitas:
-- A lista de funcionários mostra as primeiras 500 contas, sem avisar se houver mais.
 - As medidas de tela foram feitas no Firefox, com um roteiro fora do repositório.

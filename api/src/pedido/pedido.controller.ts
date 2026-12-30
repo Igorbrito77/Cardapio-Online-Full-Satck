@@ -1,11 +1,12 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { PaginaDto } from '../comum/paginacao';
 import { SoAdministrador, UsuarioLogado } from '../sessao/sessao.guard';
 import { User } from '../users/entities/user.entity';
 import { CreatePedidoDto } from './dto/create-pedido.dto';
 import {
+  type Historico,
   PedidoService,
-  type PedidoDoHistorico,
   type ResumoDoDia,
 } from './pedido.service';
 
@@ -34,15 +35,35 @@ export class PedidoController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Listar os pedidos de quem está logado' })
+  @ApiOperation({
+    summary: 'Listar os pedidos de quem está logado, 10 por página',
+  })
   @ApiResponse({
     status: 200,
     description:
-      '[{ id, numero, data, de_hoje, alimentos }], do mais recente ao mais antigo. `numero` já vem escrito, como 007/2026, e `de_hoje` segue o horário de Brasília.',
+      '{ itens: [{ id, numero, data, alimentos }], total, pagina, paginas, pedido_de_hoje }, do mais recente ao mais antigo. O número já vem escrito, como 007/2026. `pedido_de_hoje` é o número do pedido que a pessoa já fez hoje, em Brasília, ou null. Página maior que a última devolve a última.',
+  })
+  @ApiResponse({ status: 400, description: 'A página é inválida.' })
+  @ApiResponse({ status: 401, description: 'Sem sessão, ou sessão vencida.' })
+  listar(
+    @UsuarioLogado() usuario: User,
+    @Query() { pagina }: PaginaDto,
+  ): Promise<Historico> {
+    return this.pedidoService.listar(usuario.id, pagina);
+  }
+
+  @Get('hoje')
+  @ApiOperation({ summary: 'Dizer se quem está logado já pediu hoje' })
+  @ApiResponse({
+    status: 200,
+    description:
+      '{ numero } do pedido feito hoje, no horário de Brasília, ou { numero: null }.',
   })
   @ApiResponse({ status: 401, description: 'Sem sessão, ou sessão vencida.' })
-  listar(@UsuarioLogado() usuario: User): Promise<PedidoDoHistorico[]> {
-    return this.pedidoService.listar(usuario.id);
+  async consultarHoje(
+    @UsuarioLogado() usuario: User,
+  ): Promise<{ numero: string | null }> {
+    return { numero: await this.pedidoService.numeroDeHoje(usuario.id) };
   }
 
   @Get('resumo-do-dia')

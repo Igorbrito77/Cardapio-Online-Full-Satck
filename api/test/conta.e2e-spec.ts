@@ -1,5 +1,6 @@
 import * as request from 'supertest';
 import { DataSource } from 'typeorm';
+import type { Pagina } from '../src/comum/paginacao';
 import type { Funcionario } from '../src/users/users.service';
 import {
   type Api,
@@ -92,7 +93,9 @@ describe('Contas (e2e)', () => {
     });
 
     const lista = await chamar('get', '/funcionario', admin).expect(200);
-    expect((lista.body as Funcionario[]).map(({ nome }) => nome)).toEqual([
+    const { itens, ...resto } = lista.body as Pagina<Funcionario>;
+    expect(resto).toEqual({ total: 6, pagina: 1, paginas: 1 });
+    expect(itens.map(({ nome }) => nome)).toEqual([
       'ana',
       'Caio',
       'Igor',
@@ -100,10 +103,45 @@ describe('Contas (e2e)', () => {
       'Maria',
       'Melissa',
     ]);
-    expect(lista.body).toContainEqual(criada.body);
+    expect(itens).toContainEqual(criada.body);
 
     const cookie = await entrar(app, ana.email, ana.senha);
-    await chamar('get', '/pedido', cookie).expect(200, []);
+    await chamar('get', '/pedido', cookie).expect(200, {
+      itens: [],
+      total: 0,
+      pagina: 1,
+      paginas: 1,
+      pedido_de_hoje: null,
+    });
+  });
+
+  it('003 CA34 e CA35: a lista vem de 10 em 10, em ordem e sem o administrador', async () => {
+    // Todos com o mesmo nome: quem desempata é o id.
+    await banco.query(`
+      INSERT INTO usuario (nome, email, senha_hash)
+      SELECT 'Ana', 'ana' || n || '@gmail.com', 'x' FROM generate_series(1, 7) AS n
+    `);
+    const buscar = async (pagina: number | string) => {
+      const endereco = `/funcionario?pagina=${pagina}`;
+      const resposta = await chamar('get', endereco, admin).expect(200);
+      return resposta.body as Pagina<Funcionario>;
+    };
+    const [primeira, segunda] = [await buscar(1), await buscar(2)];
+    expect(primeira.itens).toHaveLength(10);
+    expect(segunda.itens).toHaveLength(2);
+    expect(segunda).toMatchObject({ total: 12, pagina: 2, paginas: 2 });
+    const emails = [...primeira.itens, ...segunda.itens].map((f) => f.email);
+    expect(emails).toEqual([
+      ...Array.from({ length: 7 }, (_, i) => `ana${i + 1}@gmail.com`),
+      'caio@gmail.com',
+      'igor@gmail.com',
+      'joao@gmail.com',
+      'maria@gmail.com',
+      'melissa@gmail.com',
+    ]);
+
+    expect(await buscar(99)).toEqual(segunda);
+    await chamar('get', '/funcionario?pagina=0', admin).expect(400);
   });
 
   it('003 CA09: o perfil enviado de fora é ignorado', async () => {

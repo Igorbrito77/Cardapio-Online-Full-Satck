@@ -3,7 +3,8 @@
 Status: aprovada
 
 Aprovada em 30/12/2026, com dois acréscimos: a foto escolhida para o Guaracamp e as quatro sugestões, que viraram as RN21 a
-RN32. As decisões P6 a P9 surgiram ao detalhar as sugestões e foram confirmadas junto com o plano.
+RN32. As decisões P6 a P9 surgiram ao detalhar as sugestões e foram confirmadas junto com o plano. Depois da revisão, o dono do
+projeto pediu também as listas em páginas e os pedidos antigos de exemplo: RN33 a RN38.
 
 ## Motivação
 O sistema é pensado para o refeitório de uma empresa: um administrador cuida das contas, e os funcionários entram para
@@ -24,7 +25,9 @@ montar o prato. Hoje falta parte disso:
 - Resumo de outros dias, por período ou para impressão.
 - Criar ou editar administrador pela tela, e mudar o perfil de uma conta.
 - Ver, pela conta de administrador, os pedidos de outras pessoas.
-- Busca e paginação na lista de funcionários.
+- Busca nas listas, e escolher quantos itens cabem em cada página.
+- Páginas no cardápio, em que a pessoa escolhe por categoria e precisa ver tudo, e no resumo do dia, que tem no máximo uma
+  linha por alimento.
 
 ## Regras de negócio
 
@@ -93,6 +96,23 @@ montar o prato. Hoje falta parte disso:
   categoria, e o total de pedidos. Item que ninguém pediu não aparece. (P7)
 - **RN22 -** O resumo **NUNCA** diz quem pediu, nem na tela nem na resposta da API. (P7)
 - **RN23 -** "Hoje" segue o horário de Brasília. Sem pedidos, a tela diz isso. Um botão busca os números de novo.
+
+### Listas em páginas
+- **RN33 -** "Pedidos anteriores" e "Funcionários" mostram até 10 itens por página, na mesma ordem de antes. Havendo mais de
+  uma página, aparecem abaixo da lista "Anterior", "Página 2 de 3", o total de itens e "Próxima". Com uma só, nada disso
+  aparece.
+- **RN34 -** A API **NUNCA** devolve mais de uma página por consulta nessas duas listas, e quem chama não escolhe o tamanho
+  dela. Página que não é um número inteiro a partir de 1 é recusada. Maior que a última, vem a última.
+- **RN35 -** A página fica no endereço: recarregar, usar o voltar do navegador ou editar um funcionário e voltar mantém a
+  pessoa onde estava. Se o endereço trouxer uma página inválida, abre a primeira.
+- **RN36 - QUANDO** a pessoa muda de página **ENTÃO** a tela volta ao começo da lista, inclusive para quem usa teclado ou
+  leitor de tela. Enquanto a próxima não chega, os itens atuais continuam à vista. **SE** ela não puder ser carregada
+  **ENTÃO** a tela avisa e tenta de novo a mesma página.
+- **RN37 -** O aviso de que a pessoa já pediu hoje (RN31) aparece em qualquer página, e o cardápio sabe disso sem carregar o
+  histórico.
+- **RN38 -** Os cinco funcionários de exemplo já vêm com pedidos antigos, de novembro e dezembro de 2025, e três deles com mais
+  de 10. Eles seguem as mesmas regras dos outros: um por dia, com número próprio de 2025. Nenhum pedido, número ou conta que
+  já existia muda.
 
 ### Foto do Guaracamp
 - **RN20 -** O Guaracamp mostra a foto `guaracamp.jpeg`, escolhida pelo dono do projeto e guardada junto das outras. (P5)
@@ -258,6 +278,30 @@ montar o prato. Hoje falta parte disso:
   - **Dado** o resumo aberto sem nenhum pedido hoje
   - **Quando** um funcionário faz um pedido e o administrador usa o botão de atualizar
   - **Então** o aviso de que não há pedidos dá lugar aos números
+
+### Listas em páginas
+- **CA34 (RN33, RN34): dez por página**
+  - **Dado** uma pessoa com 23 pedidos
+  - **Quando** ela passa pelas páginas até o fim
+  - **Então** vê 10, 10 e 3 pedidos, do mais recente ao mais antigo, sem repetir nem pular nenhum, com o total de 23
+- **CA35 (RN34, RN35): página que não existe**
+  - **Dado** a mesma pessoa
+  - **Quando** a API recebe as páginas 0, -1, 1.5, "abc" e 99
+  - **Então** recusa as quatro primeiras com 400 e, na 99, devolve a página 3. Na tela, o endereço com "abc" abre a primeira
+- **CA36 (RN35, RN36): ir e voltar**
+  - **Dado** a página 1 aberta
+  - **Quando** a pessoa usa "Próxima" e depois o voltar do navegador
+  - **Então** a página 2 e depois a 1 aparecem, com o foco no título da tela
+  - **E** o administrador que edita uma conta da página 2 de "Funcionários" volta para a página 2
+- **CA37 (RN37): pedido de hoje fora da página 1**
+  - **Dado** João, que já pediu hoje e tem mais de 10 pedidos
+  - **Quando** ele abre a página 2
+  - **Então** lê o aviso com o número do pedido de hoje, e o cardápio também avisa, sem buscar o histórico
+- **CA38 (RN38): pedidos de exemplo**
+  - **Dado** um banco novo, e outro que já tem pedidos
+  - **Quando** a mudança é aplicada
+  - **Então** os cinco funcionários ganham pedidos de 2025, três deles com mais de 10, todos dentro das regras do pedido, e o
+    que já existia continua igual
 
 ### Foto do Guaracamp
 - **CA20 (RN20, BT06): foto do Guaracamp**

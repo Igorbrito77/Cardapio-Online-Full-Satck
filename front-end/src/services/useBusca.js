@@ -3,8 +3,9 @@ import { useCallback, useEffect, useState } from 'react';
 import api from './api';
 
 /**
- * Busca dados ao abrir a tela. `estado` é 'carregando', 'erro' ou 'pronto', e `tentar` busca de novo. `mudar` recebe uma
- * função que aplica aos dados o que a API acabou de confirmar, sem buscar tudo outra vez.
+ * Busca dados ao abrir a tela. `estado` é 'carregando', 'erro' ou 'pronto', e `tentar` busca de novo. Numa busca nova, os
+ * dados atuais ficam até a resposta chegar. `mudar` recebe uma função que aplica aos dados o que a API acabou de
+ * confirmar, sem buscar tudo outra vez.
  */
 export function useBusca(caminho) {
     const [busca, setBusca] = useState({ estado: 'carregando', dados: [] });
@@ -12,7 +13,7 @@ export function useBusca(caminho) {
 
     useEffect(() => {
         const controle = new AbortController();
-        setBusca({ estado: 'carregando', dados: [] });
+        setBusca((atual) => ({ ...atual, estado: 'carregando' }));
         api.get(caminho, { signal: controle.signal })
             .then(({ data }) => setBusca({ estado: 'pronto', dados: data }))
             .catch(() => {

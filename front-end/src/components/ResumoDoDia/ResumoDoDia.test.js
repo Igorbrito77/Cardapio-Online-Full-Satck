@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import App from '../../App';
-import { ok, semResposta, simularApi } from '../../testes/apiFalsa';
+import { ok, paginado, semResposta, simularApi } from '../../testes/apiFalsa';
 
 const vazio = { data: '2026-06-11', total_pedidos: 0, itens: [] };
 const cheio = {
@@ -18,7 +18,7 @@ const cheio = {
 async function abrir(resumo) {
     simularApi({
         'get sessao': ok({ id: 6, nome: 'Administrador', perfil: 'administrador' }),
-        'get pedido': ok([]),
+        'get pedido': paginado([]),
         'get pedido/resumo-do-dia': resumo,
     });
     window.history.pushState(null, '', '/pedidos');

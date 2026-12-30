@@ -5,6 +5,7 @@ import { Alimento } from '../alimento/entities/alimento.entity';
 import { PedidoAlimento } from './entities/pedido-alimento.entity';
 import { Pedido } from './entities/pedido.entity';
 import { diaDeBrasilia, noDia } from '../comum/dia';
+import { type Pagina, paginar } from '../comum/paginacao';
 import { JaPediuHoje, PedidoInvalido } from './pedido.erros';
 
 /** Categorias com no máximo um item por pedido. Acompanhamento não tem limite. */
@@ -20,8 +21,12 @@ export interface PedidoDoHistorico {
   id: number;
   numero: string;
   data: Date;
-  de_hoje: boolean;
   alimentos: { id: number; nome: string; categoria: string }[];
+}
+
+/** `pedido_de_hoje` é o número dele, ou `null`. Vem à parte porque o pedido só está entre os itens da página 1. */
+export interface Historico extends Pagina<PedidoDoHistorico> {
+  pedido_de_hoje: string | null;
 }
 
 /** Só quantidades: quem pediu não sai daqui. */
@@ -63,7 +68,28 @@ export class PedidoService {
     });
   }
 
-  async listar(usuarioId: number): Promise<PedidoDoHistorico[]> {
+  async listar(usuarioId: number, pagina: number): Promise<Historico> {
+    const total = await this.banco.manager.countBy(Pedido, {
+      usuario_id: usuarioId,
+    });
+    return {
+      ...(await paginar(pagina, total, (corte) =>
+        this.buscarPedidos(usuarioId, corte),
+      )),
+      pedido_de_hoje: await this.numeroDeHoje(usuarioId),
+    };
+  }
+
+  /** Número do pedido que a pessoa já fez hoje, ou `null`. */
+  numeroDeHoje(usuarioId: number): Promise<string | null> {
+    const dia = diaDeBrasilia(new Date());
+    return this.numeroNoDia(this.banco.manager, usuarioId, dia);
+  }
+
+  private async buscarPedidos(
+    usuarioId: number,
+    { skip, take }: { skip: number; take: number },
+  ): Promise<PedidoDoHistorico[]> {
     const pedidos = await this.banco
       .createQueryBuilder(Pedido, 'p')
       .select([
@@ -72,8 +98,6 @@ export class PedidoService {
         'p.ano as ano',
         'p.data as data',
       ])
-      .addSelect(noDia('p.data'), 'de_hoje')
-      .setParameter('dia', diaDeBrasilia(new Date()))
       .addSelect((subQuery) => {
         return subQuery
           .select(
@@ -88,6 +112,8 @@ export class PedidoService {
       .where('p.usuario_id = :usuarioId', { usuarioId })
       .orderBy('p.data', 'DESC')
       .addOrderBy('p.id', 'DESC')
+      .offset(skip)
+      .limit(take)
       .getRawMany<Omit<PedidoDoHistorico, 'numero'> & Numero>();
     return pedidos.map(({ sequencial, ano, ...pedido }) => ({
       ...pedido,
@@ -141,13 +167,22 @@ export class PedidoService {
     usuarioId: number,
     dia: string,
   ): Promise<void> {
-    const deHoje = await manager
+    const deHoje = await this.numeroNoDia(manager, usuarioId, dia);
+    if (deHoje) throw new JaPediuHoje(deHoje);
+  }
+
+  private async numeroNoDia(
+    manager: EntityManager,
+    usuarioId: number,
+    dia: string,
+  ): Promise<string | null> {
+    const pedido = await manager
       .createQueryBuilder(Pedido, 'p')
       .where('p.usuario_id = :usuarioId', { usuarioId })
       .andWhere(noDia('p.data'), { dia })
       .orderBy('p.id', 'DESC')
       .getOne();
-    if (deHoje) throw new JaPediuHoje(escreverNumero(deHoje));
+    return pedido && escreverNumero(pedido);
   }
 
   private async conferirItens(

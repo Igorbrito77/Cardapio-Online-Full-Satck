@@ -52,6 +52,7 @@ Contraste medido sobre o fundo em que cada cor é usada.
 | Janela sobre a página | `Janela`, que já cuida de foco, Tab, Esc e cortina |
 | Campos de formulário | Classe `formulario`, de `src/index.css`, com `formulario-ajuda` para o texto de apoio |
 | Senha | `CampoSenha`, com o botão que a mostra |
+| Trocar de página em uma lista | `Paginacao`, abaixo dela |
 | Voltar à tela anterior | Classe `voltar`, de `src/index.css` |
 
 ## Textos de interface

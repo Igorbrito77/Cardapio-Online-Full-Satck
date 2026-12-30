@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { type Pagina, PaginaDto } from '../comum/paginacao';
 import { SoAdministrador } from '../sessao/sessao.guard';
 import {
   CriarFuncionarioDto,
@@ -17,13 +18,15 @@ export class FuncionarioController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Listar as contas de funcionário' })
+  @ApiOperation({ summary: 'Listar as contas de funcionário, 10 por página' })
   @ApiResponse({
     status: 200,
-    description: '[{ id, nome, email, ativo }], por nome. Até 500 contas.',
+    description:
+      '{ itens: [{ id, nome, email, ativo }], total, pagina, paginas }, por nome. Página maior que a última devolve a última.',
   })
-  listar(): Promise<Funcionario[]> {
-    return this.usersService.listar();
+  @ApiResponse({ status: 400, description: 'A página é inválida.' })
+  listar(@Query() { pagina }: PaginaDto): Promise<Pagina<Funcionario>> {
+    return this.usersService.listar(pagina);
   }
 
   @Get(':id')
