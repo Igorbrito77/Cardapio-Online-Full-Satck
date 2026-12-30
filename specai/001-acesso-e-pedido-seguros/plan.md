@@ -92,17 +92,18 @@ As rotas continuam as mesmas: `/`, `/pedidos` e `/lista`.
 ### Fase 2: Login e sessão na API
 > Atende: RN01, RN02, RN03, RN04, RN05, RN07, RN08, RN09, RN10, RN11, RN12, RN19
 
-- [ ] Backup do banco de desenvolvimento com `pg_dump`, fora do repositório, e conferência de que não há e-mail repetido
-- [ ] `src/users/senha.ts`: gerar e conferir hash (D3), e o comando `npm run senha:hash` (D10)
-- [ ] `src/database/migrations/`: `ProtegeAcesso`, testada no `db-teste` antes de ser registrada
-- [ ] `src/users/entities/user.entity.ts`: `senhaHash` fora das consultas por padrão. Sai o `unique` da senha, que impediria duas pessoas de ter a mesma
-- [ ] `src/comum/validacao.ts`: `ValidationPipe` registrado no `AppModule`, que descarta campo desconhecido e responde `DADOS_INVALIDOS`
-- [ ] `src/sessao/`: entity, service, controller, cookie, DTO e o guard que protege toda a API (D2, D4)
-- [ ] `src/main.ts`: CORS restrito (D5)
-- [ ] Saem o controller, os DTOs e os testes gerados de `users`
-- [ ] Testes unitários de `senha.ts` e e2e de CA01 a CA06, CA08, CA09, CA11 e CA13
-- [ ] Teste e2e da migration (CA12): banco no estado antigo, com um pedido, recebe a migration; a senha continua valendo e o pedido continua igual
-- [ ] `./scripts/check.sh api` verde, fora os testes de `pedido`
+- [x] Backup do banco de desenvolvimento com `pg_dump`, fora do repositório, e conferência de que não há e-mail repetido
+- [x] `src/users/senha.ts`: gerar e conferir hash (D3), e o comando `npm run senha:hash` (D10)
+- [x] `src/database/migrations/`: `ProtegeAcesso`, testada no `db-teste` antes de ser registrada
+- [x] `src/users/entities/user.entity.ts`: `senhaHash` fora das consultas por padrão. Sai o `unique` da senha, que impediria duas pessoas de ter a mesma
+- [x] `src/comum/validacao.ts`: `ValidationPipe` registrado no `AppModule`, que descarta campo desconhecido e responde `DADOS_INVALIDOS`
+- [x] `src/sessao/`: entity, service, controller, cookie, DTO e o guard que protege toda a API (D2, D4)
+- [x] `src/main.ts`: CORS restrito (D5)
+- [x] Saem o controller, os DTOs e os testes gerados de `users`, e também o service e o módulo, que ficaram vazios
+- [x] `src/comum/erros.ts`: surgiu na execução. Filtro que põe todo erro no formato combinado, inclusive o 404 e o 500 do Nest
+- [x] Testes unitários de `senha.ts` e e2e de CA01 a CA06, CA08, CA09, CA11 e CA13
+- [x] Teste e2e da migration (CA12): banco no estado antigo, com um pedido, recebe a migration; a senha continua valendo e o pedido continua igual
+- [x] `./scripts/check.sh api` verde, fora os testes de `pedido`
 
 ### Fase 3: Pedido na API
 > Atende: RN05, RN09, RN13, RN14, RN15

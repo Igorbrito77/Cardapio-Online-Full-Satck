@@ -4,26 +4,26 @@ import { Alimento } from '../alimento/entities/alimento.entity';
 import { Categoria } from '../alimento/entities/categoria.entity';
 import { PedidoAlimento } from '../pedido/entities/pedido-alimento.entity';
 import { Pedido } from '../pedido/entities/pedido.entity';
+import { lerAmbiente } from '../comum/ambiente';
+import { Sessao } from '../sessao/entities/sessao.entity';
 import { User } from '../users/entities/user.entity';
+import { ProtegeAcesso1798594108000 } from './migrations/1798594108000-ProtegeAcesso';
 
 export function opcoesDoBanco(): TypeOrmModuleOptions &
   PostgresConnectionOptions {
   return {
     type: 'postgres',
-    host: ler('DB_HOST'),
-    port: Number(ler('DB_PORT')),
-    username: ler('DB_USER'),
-    password: ler('DB_PASSWORD'),
-    database: ler('DB_NAME'),
-    entities: [User, Alimento, Categoria, Pedido, PedidoAlimento],
+    host: lerAmbiente('DB_HOST'),
+    port: Number(lerAmbiente('DB_PORT')),
+    username: lerAmbiente('DB_USER'),
+    password: lerAmbiente('DB_PASSWORD'),
+    database: lerAmbiente('DB_NAME'),
+    entities: [User, Sessao, Alimento, Categoria, Pedido, PedidoAlimento],
     synchronize: false,
+    // Em ordem cronológica. As pendentes rodam quando a API sobe.
+    migrations: [ProtegeAcesso1798594108000],
+    migrationsRun: true,
     // Sem 'query': ela grava no log os parâmetros, que podem ter dado pessoal.
     logging: ['error', 'warn', 'migration'],
   };
-}
-
-function ler(nome: string): string {
-  const valor = process.env[nome];
-  if (!valor) throw new Error(`Falta a variável de ambiente ${nome}`);
-  return valor;
 }
