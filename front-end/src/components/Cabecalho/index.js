@@ -1,67 +1,60 @@
-import React, {useState, useEffect} from 'react';
-import {FiUser} from 'react-icons/fi';
+import React, { useState } from 'react';
+import { FiUser } from 'react-icons/fi';
 
 import logoImg from '../../assets/castor.png';
 
 import './styles.css'
+import { useSessao } from '../../sessao';
+import Aviso from '../Aviso';
 
-// import api from '../../services/api';
+function Cabecalho() {
+    const { nome, sair } = useSessao();
+    const [aberto, setAberto] = useState(false);
+    const [falhou, setFalhou] = useState(false);
 
-
-function Cabecalho(){
-
-    const usuario_nome = localStorage.getItem('usuario_nome');
-
-    async function logout(){
-        
-        localStorage.setItem('usuario_id', 0);
-        localStorage.setItem('usuario_email', '');
-        localStorage.setItem('usuario_nome', 'deslogado');
-
-        window.location.href = '/';
-
-        // localStorage.clear();
-        // history.push('/');
+    async function logout() {
+        setFalhou(false);
+        try {
+            await sair();
+        }
+        catch {
+            // Sem a resposta da API, a sessão continua valendo: dizer que saiu seria falso.
+            setAberto(false);
+            setFalhou(true);
+        }
     }
 
-    const [aberto, setAberto] = useState(false);
-
-    const toggleMenu = () => {
-        setAberto(!aberto);
-    };
-
-
-
-    useEffect( () =>{
-
-    }, []);
-
     return (
-        <div className = "cabecalho">
-            <header  style={{ display: 'flex', justifyContent: 'flex-end', padding: '16px' }}>
+        <>
+            <div className="cabecalho">
+                <header style={{ display: 'flex', justifyContent: 'flex-end', padding: '16px' }}>
 
-                <img id= "logo" src={logoImg} alt = "Shop"/>
-                          
-                          
-                <div className="usuario-menu">
-                    <button className="botao-usuario" onClick={toggleMenu}>
-                        <span className="icone-usuario"></span>
-                        <FiUser/>
-                        <strong>{usuario_nome}</strong>
-                    </button>
-                    
-                    {aberto && (
-                        <div className="menu-dropdown">
-                        <button className="opcao-dropdown" onClick={logout}>Logout</button>
-                        </div>
-                    )}
-                </div>
+                    <img id="logo" src={logoImg} alt="Cardápio Diário" />
 
+                    <div className="usuario-menu">
+                        <button className="botao-usuario" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
+                            <span className="icone-usuario"></span>
+                            <FiUser aria-hidden="true" />
+                            <strong>{nome}</strong>
+                        </button>
 
-            </header>
+                        {aberto && (
+                            <div className="menu-dropdown">
+                                <button className="opcao-dropdown" onClick={logout}>Logout</button>
+                            </div>
+                        )}
+                    </div>
 
-        </div>
+                </header>
+            </div>
+
+            {falhou && (
+                <Aviso tipo="erro" acao="Tentar de novo" aoAgir={logout}>
+                    Não foi possível sair. Sua sessão continua aberta neste computador.
+                </Aviso>
+            )}
+        </>
     );
 }
 
-export default Cabecalho; 
+export default Cabecalho;

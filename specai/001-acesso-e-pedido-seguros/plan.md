@@ -117,24 +117,25 @@ As rotas continuam as mesmas: `/`, `/pedidos` e `/lista`.
 - [x] `./scripts/check.sh api` verde por inteiro
 
 ### Fase 4: Login e sessão no front
-> Atende: RN01, RN02, RN03, RN06, RN07, RN08, RN09, RN20
+> Atende: RN01, RN02, RN03, RN06, RN07, RN08, RN09, RN13, RN20
 
-- [ ] `package.json` e `src/setupTests.js`: Jest com o React Router (D9). `App.test.js` passa a testar as rotas
-- [ ] `src/services/api.js`, `src/sessao/` e `src/components/Aviso/`
-- [ ] `LoginForm`: erro na tela, botão desabilitado durante o envio e aviso de sessão ausente ou vencida
-- [ ] `routes.js`: `/pedidos` e `/lista` exigem sessão
-- [ ] `Cabecalho`: nome vindo da sessão, e sair encerra também na API
-- [ ] As chaves antigas do `localStorage`, que incluem o e-mail, são apagadas e deixam de ser usadas
-- [ ] Testes: CA01, CA02, CA03, CA07, CA08 e CA09
-- [ ] `./scripts/check.sh` verde por inteiro
+- [x] `package.json` e `src/setupTests.js`: Jest com o React Router (D9). `App.test.js` passa a testar as rotas
+- [x] `src/services/api.js`, `src/sessao/` e `src/components/Aviso/`
+- [x] `LoginForm`: erro na tela, botão desabilitado durante o envio e aviso de sessão ausente ou vencida
+- [x] `routes.js`: `/pedidos` e `/lista` exigem sessão
+- [x] `Cabecalho`: nome vindo da sessão, e sair encerra também na API
+- [x] As chaves antigas do `localStorage`, que incluem o e-mail, são apagadas e deixam de ser usadas
+- [x] `ListaPedido`: busca sem id, com carregando, vazio e erro. Veio da fase 5, porque a sessão vencida aparece primeiro nela
+- [x] `src/services/useBusca.js` e `src/testes/apiFalsa.js`: surgiram na execução
+- [x] Testes: CA01, CA02, CA03, CA07, CA08 e CA09, e o CA10 na tela de pedidos
+- [x] `./scripts/check.sh` verde por inteiro
 
 ### Fase 5: Pedido no front
 > Atende: RN13, RN16, RN17, RN18, RN20
 
-- [ ] `ListaPedido`: busca sem id, com carregando, vazio e erro
 - [ ] `PaginaInicial`: carregando e erro ao buscar o cardápio; a lista enviada passa a ser calculada da seleção, sem o segundo estado
 - [ ] Confirmação: "Enviando...", um envio por vez, erro dentro do resumo com a escolha mantida, e o aviso da RN18 quando não há resposta
-- [ ] Testes: CA10, CA17, CA18 e CA19
+- [ ] Testes: CA17, CA18 e CA19
 - [ ] `./scripts/check.sh` verde por inteiro
 
 ### Fase 6: Aplicar e conferir
@@ -153,7 +154,7 @@ As rotas continuam as mesmas: `/`, `/pedidos` e `/lista`.
 | CA04, CA05, CA11, CA12, CA13 | fase 2 | |
 | CA06 | fases 2 e 3 | |
 | CA07 | | fase 4 |
-| CA10 | fase 3 | fase 5 |
+| CA10 | fase 3 | fase 4 |
 | CA14, CA15, CA16 | fase 3 | |
 | CA17, CA18, CA19 | | fase 5 |
 | CA20 | fase 6 | fase 6 |

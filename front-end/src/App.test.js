@@ -1,8 +1,134 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
-test('renders learn react link', () => {
-  render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+import App from './App';
+import { ok, recusa, semResposta, semSessao, sessaoVencida, simularApi } from './testes/apiFalsa';
+
+const logado = { 'get sessao': ok({ nome: 'Igor' }), 'get pedido': ok([]), 'get alimento': ok([]) };
+
+function abrir(endereco) {
+    window.history.pushState(null, '', endereco);
+    return render(<App />);
+}
+
+async function preencherEEntrar(email, senha) {
+    await screen.findByRole('button', { name: 'Entrar' });
+    if (email) userEvent.type(screen.getByLabelText('E-mail'), email);
+    if (senha) userEvent.type(screen.getByLabelText('Senha'), senha);
+    userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+}
+
+beforeEach(() => localStorage.clear());
+
+test('CA01: entrar leva aos pedidos, com o nome no cabeçalho', async () => {
+    const chamadas = simularApi({ ...logado, 'get sessao': semSessao, 'post sessao': ok({ nome: 'Igor' }) });
+    abrir('/');
+    await preencherEEntrar('igor@gmail.com', '123');
+
+    expect(await screen.findByRole('button', { name: 'Igor' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/pedidos');
+    expect(chamadas).toContainEqual({ rota: 'post sessao', dados: { email: 'igor@gmail.com', senha: '123' } });
+});
+
+test.each([
+    ['sem a senha', 'igor@gmail.com', ''],
+    ['sem o e-mail', '', '123'],
+])('CA02: a tela recusa o login %s', async (_caso, email, senha) => {
+    const chamadas = simularApi({ 'get sessao': semSessao });
+    abrir('/');
+    await preencherEEntrar(email, senha);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Informe o e-mail e a senha.');
+    expect(chamadas.map(({ rota }) => rota)).not.toContain('post sessao');
+});
+
+test('CA03: mostra na tela o motivo da recusa e deixa tentar de novo', async () => {
+    simularApi({
+        'get sessao': semSessao,
+        'post sessao': recusa(401, 'CREDENCIAIS_INVALIDAS', 'E-mail ou senha inválidos.'),
+    });
+    abrir('/');
+    await preencherEEntrar('igor@gmail.com', 'errada');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha inválidos.');
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled();
+    expect(screen.getByLabelText('E-mail')).toHaveValue('igor@gmail.com');
+});
+
+test('avisa quando o servidor não responde ao login', async () => {
+    simularApi({ 'get sessao': semSessao, 'post sessao': semResposta });
+    abrir('/');
+    await preencherEEntrar('igor@gmail.com', '123');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível falar com o servidor.');
+});
+
+test.each(['/pedidos', '/lista'])('CA07: sem sessão, %s leva ao login com o aviso', async (endereco) => {
+    simularApi({ 'get sessao': semSessao });
+    abrir(endereco);
+
+    expect(await screen.findByText('Entre para continuar.')).toBeInTheDocument();
+    await waitFor(() => expect(window.location.pathname).toBe('/'));
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument();
+});
+
+test('abrir o login direto não mostra aviso', async () => {
+    simularApi({ 'get sessao': semSessao });
+    abrir('/');
+    await screen.findByRole('button', { name: 'Entrar' });
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+});
+
+test('quem já entrou não vê o login de novo', async () => {
+    simularApi(logado);
+    abrir('/');
+    await waitFor(() => expect(window.location.pathname).toBe('/pedidos'));
+});
+
+test('CA08: sair encerra a sessão na API e volta ao login, sem aviso', async () => {
+    const chamadas = simularApi({ ...logado, 'delete sessao': ok('', 204) });
+    abrir('/pedidos');
+    userEvent.click(await screen.findByRole('button', { name: 'Igor' }));
+    userEvent.click(screen.getByRole('button', { name: 'Logout' }));
+
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(chamadas.map(({ rota }) => rota)).toContain('delete sessao');
+});
+
+test('CA08: se a API não encerrar a sessão, a tela não diz que saiu', async () => {
+    simularApi({ ...logado, 'delete sessao': semResposta });
+    abrir('/pedidos');
+    userEvent.click(await screen.findByRole('button', { name: 'Igor' }));
+    userEvent.click(screen.getByRole('button', { name: 'Logout' }));
+
+    expect(await screen.findByText(/Sua sessão continua aberta/)).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/pedidos');
+});
+
+test('CA09: sessão vencida durante o uso leva ao login com o aviso', async () => {
+    simularApi({ ...logado, 'get pedido': sessaoVencida });
+    abrir('/pedidos');
+
+    expect(await screen.findByText('Sua sessão terminou. Entre de novo para continuar.')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+});
+
+test('sem resposta ao verificar a sessão, oferece tentar de novo', async () => {
+    let resposta = semResposta;
+    simularApi({ ...logado, 'get sessao': () => resposta });
+    abrir('/pedidos');
+    const tentar = await screen.findByRole('button', { name: 'Tentar de novo' });
+
+    resposta = ok({ nome: 'Igor' });
+    userEvent.click(tentar);
+    expect(await screen.findByRole('button', { name: 'Igor' })).toBeInTheDocument();
+});
+
+test('apaga do navegador os dados que a versão anterior guardava', async () => {
+    localStorage.setItem('usuario_id', '1');
+    localStorage.setItem('usuario_email', 'igor@gmail.com');
+    simularApi({ 'get sessao': semSessao });
+    abrir('/');
+    await screen.findByRole('button', { name: 'Entrar' });
+    expect(localStorage).toHaveLength(0);
 });

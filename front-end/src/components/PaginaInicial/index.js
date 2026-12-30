@@ -24,11 +24,6 @@ function PaginaInicial(){
 
     useEffect( () =>{
 
-        const usuario_id = localStorage.getItem('usuario_id');
-        if(!usuario_id || Number(usuario_id) === 0){
-            alert('Você precisa fazer o login para acessar essa página.');
-            window.location.href = '/';
-        }
 
 
         api.get('alimento', {

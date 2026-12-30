@@ -33,13 +33,9 @@ iniciais. Pergunte antes.
 Correção pequena, ajuste de texto ou de estilo não precisa de spec: faça e verifique.
 
 ## Regras
-- Uma tarefa só está pronta com `./scripts/check.sh` verde, fora o que está na linha de base. Se algo falhar, mostre a
-  saída; nunca pule ou apague teste para passar.
+- Uma tarefa só está pronta com `./scripts/check.sh` verde. Se algo falhar, mostre a saída; nunca pule ou apague teste
+  para passar.
 - Regra de negócio nova ou alterada vem com teste.
 - As invariantes da skill `cardapio` só mudam com autorização explícita. Se o pedido conflitar com uma delas, pare e avise.
 - `synchronize` do TypeORM fica desligado.
 - Commit só quando for pedido. O push é sempre manual, e um hook bloqueia.
-
-## Linha de base do check.sh (29/12/2026)
-Já falhavam antes desta estrutura. Não piore, e apague a linha quando corrigir.
-- `front-testes`: o Jest 27 do Create React App não encontra `react-router/dom`, e o teste ainda é o de exemplo.

@@ -19,6 +19,15 @@ code {
 
 @import url('https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap');
 
+/* Só os papéis que as mensagens usam. A paleta completa vem com o redesign. */
+:root {
+    --texto: #333;
+    --texto-suave: #5f5f6b;
+    --superficie: #fff;
+    --borda: #dcdce6;
+    --perigo: #b3261e;
+}
+
 *{
     margin : 0;
     padding: 0;
