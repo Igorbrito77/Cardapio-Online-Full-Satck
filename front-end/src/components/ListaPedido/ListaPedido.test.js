@@ -24,13 +24,22 @@ function abrir(respostaDosPedidos) {
 
 test('mostra número, data e itens de cada pedido', async () => {
     abrir(ok([pedido]));
-    expect(await screen.findByRole('row', { name: '12 29/12/2026 Arroz, Lasanha' })).toBeInTheDocument();
+    expect(await screen.findByRole('listitem')).toHaveTextContent('Pedido nº 1229/12/2026Arroz, Lasanha');
 });
 
-test('sem pedidos, diz como fazer o primeiro', async () => {
+test('002 CA17: sem pedidos, mostra um só botão, que leva ao cardápio', async () => {
     abrir(ok([]));
-    expect(await screen.findByText(/Você ainda não fez pedidos/)).toBeInTheDocument();
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(await screen.findByText('Você ainda não fez pedidos.')).toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Novo pedido' })).not.toBeInTheDocument();
+    userEvent.click(screen.getByRole('link', { name: 'Fazer o primeiro pedido' }));
+    expect(await screen.findByRole('heading', { name: /Monte sua refeição/ })).toBeInTheDocument();
+});
+
+test('002 CA16: mostra os oito itens de um pedido grande', async () => {
+    const nomes = ['Arroz', 'Feijão', 'Macarrão', 'Purê de batata', 'Lasanha', 'Coca-Cola', 'Pavê de Bis', 'Farofa'];
+    abrir(ok([{ ...pedido, alimentos: nomes.map((nome, id) => ({ id, nome })) }]));
+    expect(await screen.findByText(nomes.join(', '))).toBeInTheDocument();
 });
 
 test('se a busca falhar, avisa e tenta de novo', async () => {
@@ -41,14 +50,14 @@ test('se a busca falhar, avisa e tenta de novo', async () => {
 
     resposta = ok([pedido]);
     userEvent.click(tentar);
-    expect(await screen.findByRole('table')).toBeInTheDocument();
+    expect(await screen.findByRole('list')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
 test('CA10: o id guardado no navegador não muda de quem são os pedidos', async () => {
     localStorage.setItem('usuario_id', '2');
     const chamadas = abrir(ok([pedido]));
-    await screen.findByRole('table');
+    await screen.findByRole('list');
     chamadas.forEach(({ rota, dados }) => {
         expect(['get sessao', 'get pedido']).toContain(rota); // sem id no endereço
         expect(dados).toBeUndefined();

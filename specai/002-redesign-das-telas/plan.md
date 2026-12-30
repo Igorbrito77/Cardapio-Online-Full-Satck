@@ -40,10 +40,10 @@ Branch `feature/002-redesign-das-telas`, com um commit por fase. O primeiro leva
 ### Fase 2: Login e pedidos anteriores
 > Atende: RN01, RN07, RN08, RN09, RN18, RN19
 
-- [ ] `LoginForm`: rótulos visíveis, marca acima do formulário na tela estreita, sem "Não tenho cadastro"
-- [ ] `ListaPedido`: linha na tela larga e cartão no celular, com a mesma marcação. Sem pedidos, só o botão "Fazer o primeiro pedido"
-- [ ] Testes: rótulos; lista vazia com um só botão de pedir, que leva ao cardápio; pedido de oito itens
-- [ ] `./scripts/check.sh front` verde e as duas telas conferidas em 320, 375, 768 e 1280 px
+- [x] `LoginForm`: rótulos visíveis, marca acima do formulário na tela estreita, sem "Não tenho cadastro"
+- [x] `ListaPedido`: linha na tela larga e cartão no celular, com a mesma marcação. Sem pedidos, só o botão "Fazer o primeiro pedido"
+- [x] Testes: rótulos; lista vazia com um só botão de pedir, que leva ao cardápio; pedido de oito itens
+- [x] `./scripts/check.sh front` verde e as duas telas conferidas em 320, 375, 768 e 1280 px
 
 ### Fase 3: Cardápio, resumo e confirmação
 > Atende: RN01, RN04, RN10, RN11, RN12, RN13, RN14, RN15, RN16, RN17

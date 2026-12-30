@@ -20,6 +20,14 @@ async function preencherEEntrar(email, senha) {
 
 beforeEach(() => localStorage.clear());
 
+test('002 CA07: os campos têm rótulo visível, e só há opção que funciona', async () => {
+    simularApi({ 'get sessao': semSessao });
+    abrir('/');
+    expect((await screen.findByText('E-mail')).tagName).toBe('LABEL');
+    expect(screen.getByText('Senha').tagName).toBe('LABEL');
+    expect(screen.queryByText(/Não tenho cadastro/)).not.toBeInTheDocument();
+});
+
 test('CA01: entrar leva aos pedidos, com o nome no cabeçalho', async () => {
     let sessao = semSessao;
     const chamadas = simularApi({
@@ -142,14 +150,18 @@ test('CA09: sessão vencida durante o uso leva ao login com o aviso', async () =
     expect(window.location.pathname).toBe('/');
 });
 
-test('CA09: com a sessão vencida, "Novo Pedido" leva ao login, e não ao cardápio', async () => {
+test('CA09: com a sessão vencida, "Novo pedido" leva ao login, e não ao cardápio', async () => {
     let sessao = ok({ nome: 'Igor' });
-    simularApi({ ...logado, 'get sessao': () => sessao });
+    simularApi({
+        ...logado,
+        'get sessao': () => sessao,
+        'get pedido': ok([{ id: 1, numero: 71, data: '2026-12-29T12:00:00.000Z', alimentos: [{ id: 1, nome: 'Arroz' }] }]),
+    });
     abrir('/pedidos');
-    await screen.findByText(/Você ainda não fez pedidos/);
+    await screen.findByText(/71/);
 
     sessao = sessaoVencida;
-    userEvent.click(screen.getByRole('button', { name: 'Novo Pedido' }));
+    userEvent.click(screen.getByRole('link', { name: 'Novo pedido' }));
     expect(await screen.findByText('Sua sessão terminou. Entre de novo para continuar.')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/');
 });
@@ -159,14 +171,14 @@ test('se outra aba trocou de usuário, a volta à janela mostra o nome e os pedi
     let pedidos = ok([{ id: 1, numero: 71, data: '2026-12-29T12:00:00.000Z', alimentos: [{ id: 1, nome: 'Arroz' }] }]);
     simularApi({ ...logado, 'get sessao': () => sessao, 'get pedido': () => pedidos });
     abrir('/pedidos');
-    await screen.findByText('71');
+    await screen.findByText('Pedido nº 71');
 
     sessao = ok({ nome: 'João' });
     pedidos = ok([]);
     fireEvent.focus(window);
     expect(await screen.findByRole('button', { name: 'João' })).toBeInTheDocument();
     expect(await screen.findByText(/Você ainda não fez pedidos/)).toBeInTheDocument();
-    expect(screen.queryByText('71')).not.toBeInTheDocument();
+    expect(screen.queryByText('Pedido nº 71')).not.toBeInTheDocument();
 });
 
 test('sem resposta ao verificar a sessão, oferece tentar de novo', async () => {
