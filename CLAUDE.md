@@ -42,5 +42,4 @@ Correção pequena, ajuste de texto ou de estilo não precisa de spec: faça e v
 
 ## Linha de base do check.sh (29/12/2026)
 Já falhavam antes desta estrutura. Não piore, e apague a linha quando corrigir.
-- `api-testes`: os 2 arquivos de `pedido` falham. São os gerados pelo Nest, sem as dependências simuladas.
 - `front-testes`: o Jest 27 do Create React App não encontra `react-router/dom`, e o teste ainda é o de exemplo.

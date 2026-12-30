@@ -29,11 +29,12 @@ Todo erro tem o formato `{ statusCode, codigo, message }`, com `message` em port
 
 | Status e código | Quando |
 |---|---|
-| 400 `DADOS_INVALIDOS` | campo ausente, vazio ou de outro tipo |
-| 400 `PEDIDO_INVALIDO` | regra da RN14, com o motivo |
+| 400 `DADOS_INVALIDOS` | campo ausente, vazio, repetido ou de outro tipo, inclusive a lista de alimentos |
+| 400 `PEDIDO_INVALIDO` | alimento que não existe ou mais de um item em categoria de escolha única, com o motivo |
 | 401 `CREDENCIAIS_INVALIDAS` | e-mail ou senha errados |
 | 401 `SEM_SESSAO` | nenhum cookie enviado |
 | 401 `SESSAO_VENCIDA` | cookie enviado, mas vencido ou já encerrado |
+| 404 `NAO_ENCONTRADO`, 500 `ERRO_INTERNO` | endereço que não existe; falha inesperada, sem detalhe para a tela |
 
 ### Front
 | Arquivo | Mudança |
@@ -108,12 +109,12 @@ As rotas continuam as mesmas: `/`, `/pedidos` e `/lista`.
 ### Fase 3: Pedido na API
 > Atende: RN05, RN09, RN13, RN14, RN15
 
-- [ ] `src/pedido/dto/create-pedido.dto.ts`: só `alimento_ids`, de 1 a 50 inteiros sem repetição
-- [ ] `src/pedido/pedido.service.ts`: conferência das categorias e gravação do pedido e dos itens na mesma transação
-- [ ] `src/pedido/entities/pedido.entity.ts`: ganha o `numero`, para a resposta do pedido criado
-- [ ] `src/pedido/pedido.controller.ts`: usuário vindo da sessão e erro com o status certo
-- [ ] Testes e2e: CA06, CA10, CA14 e CA15. No CA16, um gatilho temporário no `db-teste` faz a gravação dos itens falhar
-- [ ] `./scripts/check.sh api` verde por inteiro
+- [x] `src/pedido/dto/create-pedido.dto.ts`: só `alimento_ids`, de 1 a 50 inteiros sem repetição
+- [x] `src/pedido/pedido.service.ts`: conferência das categorias e gravação do pedido e dos itens na mesma transação
+- [x] `src/pedido/entities/pedido.entity.ts`: ganha o `numero`, para a resposta do pedido criado
+- [x] `src/pedido/pedido.controller.ts`: usuário vindo da sessão e erro com o status certo
+- [x] Testes e2e: CA06, CA10, CA14 e CA15. No CA16, um gatilho temporário no `db-teste` faz a gravação dos itens falhar
+- [x] `./scripts/check.sh api` verde por inteiro
 
 ### Fase 4: Login e sessão no front
 > Atende: RN01, RN02, RN03, RN06, RN07, RN08, RN09, RN20

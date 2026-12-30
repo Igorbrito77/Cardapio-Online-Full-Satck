@@ -1,56 +1,54 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
-import { Pedido } from './entities/pedido.entity';
-import { CreatePedidoDto } from './dto/create-pedido.dto';
-import { PedidoAlimento } from './entities/pedido-alimento.entity';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource, EntityManager, In } from 'typeorm';
 import { Alimento } from '../alimento/entities/alimento.entity';
+import { PedidoAlimento } from './entities/pedido-alimento.entity';
+import { Pedido } from './entities/pedido.entity';
+import { PedidoInvalido } from './pedido.erros';
+
+/** Categorias com no máximo um item por pedido. Acompanhamento não tem limite. */
+const ESCOLHA_UNICA: Record<string, string> = {
+  Proteína: 'Escolha no máximo uma proteína.',
+  Bebida: 'Escolha no máximo uma bebida.',
+  Sobremesa: 'Escolha no máximo uma sobremesa.',
+};
+
+export interface PedidoDoHistorico {
+  id: number;
+  numero: number;
+  data: Date;
+  alimentos: { id: number; nome: string; categoria: string }[];
+}
 
 @Injectable()
 export class PedidoService {
-  constructor(
-    @InjectRepository(Pedido)
-    private pedidoRepository: Repository<Pedido>,
-    @InjectRepository(PedidoAlimento)
-    private pedidoAlimentoRepository: Repository<PedidoAlimento>,
-    private manager: EntityManager,
-  ) {}
+  constructor(@InjectDataSource() private readonly banco: DataSource) {}
 
-  findAll(): Promise<Pedido[]> {
-    return this.pedidoRepository.find();
-  }
-
-  // O decorator @Transaction() foi removido nas versões mais recentes do TypeORM e NestJS.
-  // O recomendado agora é usar o método `DataSource#transaction` ou injetar o EntityManager manualmente.
-  // Você pode remover o @Transaction() e gerenciar a transação diretamente no método ou serviço.
-  async create(createPedidoDto: CreatePedidoDto): Promise<Pedido> {
-    const alimento_ids = createPedidoDto.alimento_ids;
-
-    let pedido: Pedido = this.manager.create(Pedido, {
-      usuario_id: createPedidoDto.usuario_id,
-      data: new Date(),
-    });
-
-    pedido = await this.manager.save(Pedido, pedido);
-
-    const insertAlimentos: Partial<PedidoAlimento>[] = [];
-
-    for (const alimento_id of alimento_ids) {
-      insertAlimentos.push({
-        pedido: { id: pedido.id } as Pedido,
-        alimento: { id: alimento_id } as Alimento,
+  /** Grava o pedido com todos os itens, ou nada. */
+  criar(
+    usuarioId: number,
+    alimentoIds: number[],
+  ): Promise<{ id: number; numero: number }> {
+    return this.banco.transaction(async (manager) => {
+      await this.conferirItens(manager, alimentoIds);
+      const { id, numero } = await manager.save(Pedido, {
+        usuario_id: usuarioId,
+        data: new Date(),
       });
-    }
-
-    const a = await this.pedidoAlimentoRepository.save(insertAlimentos);
-    console.log('Alimentos inseridos:', a);
-
-    return pedido;
+      await manager.insert(
+        PedidoAlimento,
+        alimentoIds.map((alimentoId) => ({
+          pedido: { id },
+          alimento: { id: alimentoId },
+        })),
+      );
+      return { id, numero };
+    });
   }
 
-  findByUser(user_id: number): Promise<Pedido[]> {
-    return this.pedidoRepository
-      .createQueryBuilder('p')
+  listar(usuarioId: number): Promise<PedidoDoHistorico[]> {
+    return this.banco
+      .createQueryBuilder(Pedido, 'p')
       .select(['p.id as id', 'p.numero as numero', 'p.data as data'])
       .addSelect((subQuery) => {
         return subQuery
@@ -63,8 +61,28 @@ export class PedidoService {
           .innerJoin('a.categoria', 'c')
           .where('pa.pedido_id = p.id');
       }, 'alimentos')
-      .where('p.usuario_id = :user_id', { user_id })
+      .where('p.usuario_id = :usuarioId', { usuarioId })
       .orderBy('p.data', 'DESC')
-      .getRawMany();
+      .addOrderBy('p.id', 'DESC')
+      .getRawMany<PedidoDoHistorico>();
+  }
+
+  private async conferirItens(
+    manager: EntityManager,
+    alimentoIds: number[],
+  ): Promise<void> {
+    const alimentos = await manager.find(Alimento, {
+      where: { id: In(alimentoIds) },
+      relations: { categoria: true },
+    });
+    if (alimentos.length !== alimentoIds.length) {
+      throw new PedidoInvalido('Um dos itens escolhidos não está no cardápio.');
+    }
+    for (const [categoria, aviso] of Object.entries(ESCOLHA_UNICA)) {
+      const escolhidos = alimentos.filter(
+        (alimento) => alimento.categoria.nome === categoria,
+      );
+      if (escolhidos.length > 1) throw new PedidoInvalido(aviso);
+    }
   }
 }

@@ -1,39 +1,34 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Param,
-  ParseIntPipe,
-} from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import { Body, Controller, Get, Post } from '@nestjs/common';
+import { ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { UsuarioLogado } from '../sessao/sessao.guard';
+import { User } from '../users/entities/user.entity';
 import { CreatePedidoDto } from './dto/create-pedido.dto';
-import { PedidoService } from './pedido.service';
+import { PedidoService, type PedidoDoHistorico } from './pedido.service';
 
 @Controller('pedido')
 export class PedidoController {
-  constructor(private readonly pedidoServico: PedidoService) {}
+  constructor(private readonly pedidoService: PedidoService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Cadastrar novo pedido' })
-  @ApiBody({ type: CreatePedidoDto, required: false })
-  @ApiResponse({ status: 200, description: 'Pedido cadastrado com sucesso.' })
-  async create(@Body() createPedidoDto: CreatePedidoDto) {
-    try {
-      return await this.pedidoServico.create(createPedidoDto);
-    } catch (err) {
-      console.log('Error creating pedido:', err);
-      return { message: 'Erro ao cadastrar pedido.' };
-    }
+  @ApiOperation({ summary: 'Fazer um pedido para quem está logado' })
+  @ApiResponse({
+    status: 201,
+    description: '{ id, numero } do pedido gravado.',
+  })
+  @ApiResponse({ status: 400, description: 'Pedido inválido, com o motivo.' })
+  @ApiResponse({ status: 401, description: 'Sem sessão, ou sessão vencida.' })
+  criar(
+    @UsuarioLogado() usuario: User,
+    @Body() { alimento_ids }: CreatePedidoDto,
+  ): Promise<{ id: number; numero: number }> {
+    return this.pedidoService.criar(usuario.id, alimento_ids);
   }
 
-  @Get(':user_id')
-  @ApiOperation({ summary: 'Listar pedidos de um usuário' })
-  @ApiResponse({
-    status: 200,
-    description: 'Lista de pedidos do usuário retornada com sucesso.',
-  })
-  async findAll(@Param('user_id', new ParseIntPipe()) user_id: number) {
-    return await this.pedidoServico.findByUser(user_id);
+  @Get()
+  @ApiOperation({ summary: 'Listar os pedidos de quem está logado' })
+  @ApiResponse({ status: 200, description: 'Do mais recente ao mais antigo.' })
+  @ApiResponse({ status: 401, description: 'Sem sessão, ou sessão vencida.' })
+  listar(@UsuarioLogado() usuario: User): Promise<PedidoDoHistorico[]> {
+    return this.pedidoService.listar(usuario.id);
   }
 }
