@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
 import type { App } from 'supertest/types';
+import { DataSource } from 'typeorm';
 import { subirApi } from './apoio';
 
 interface AlimentoDaLista {
@@ -38,8 +39,19 @@ describe('Cardápio (e2e)', () => {
       Bebida: 4,
       Sobremesa: 4,
     });
-    expect(alimentos.every(({ nome, foto_url }) => nome && foto_url)).toBe(
-      true,
-    );
+    expect(
+      alimentos.every(({ foto_url }) =>
+        /^\/fotos\/[a-z-]+\.jpg$/.test(foto_url),
+      ),
+    ).toBe(true);
+  });
+
+  it('mantém a ordem do cadastro, mesmo depois de alterar um alimento', async () => {
+    await app
+      .get(DataSource)
+      .query(`UPDATE alimento SET nome = nome WHERE id = 1`);
+    const resposta = await request(app.getHttpServer()).get('/alimento');
+    const ids = (resposta.body as AlimentoDaLista[]).map(({ id }) => id);
+    expect(ids).toEqual([...ids].sort((a, b) => a - b));
   });
 });

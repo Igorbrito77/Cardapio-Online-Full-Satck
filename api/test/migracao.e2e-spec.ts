@@ -8,8 +8,8 @@ import { exigirBancoDeTeste } from './apoio';
 const sql = (nome: string) =>
   readFileSync(join(__dirname, '..', 'sql', nome), 'utf8');
 
-/** Um banco como o de antes da spec 001, criado à parte dentro do `db-teste`. */
-describe('Migration ProtegeAcesso (e2e)', () => {
+/** Um banco como o dos dados iniciais, sem migration nenhuma, criado à parte dentro do `db-teste`. */
+describe('Migrations (e2e)', () => {
   const NOME = 'migracao_teste';
   let servidor: DataSource;
   let banco: DataSource;
@@ -78,5 +78,24 @@ describe('Migration ProtegeAcesso (e2e)', () => {
       'SELECT senha FROM usuario WHERE id = 1',
     );
     expect(senhas).toEqual([{ senha: '123' }]);
+  });
+
+  it('FotosDoProjeto troca as 16 fotos, respeita a que foi mudada e tem volta', async () => {
+    const fotos = () =>
+      banco.query<{ id: number; url: string }[]>(
+        'SELECT id, url FROM alimento ORDER BY id',
+      );
+    await banco.query(`UPDATE alimento SET url = 'https://minha' WHERE id = 3`);
+    const antes = await fotos();
+
+    await banco.runMigrations();
+    const depois = await fotos();
+    expect(depois).toHaveLength(16);
+    expect(depois.filter(({ url }) => !url.startsWith('/fotos/'))).toEqual([
+      { id: 3, url: 'https://minha' },
+    ]);
+
+    await banco.undoLastMigration();
+    expect(await fotos()).toEqual(antes);
   });
 });

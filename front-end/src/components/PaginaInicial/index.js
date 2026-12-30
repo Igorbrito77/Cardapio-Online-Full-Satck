@@ -101,6 +101,7 @@ function PaginaInicial() {
                                     </ul>
                                 </section>
                             ))}
+                            <a className="cardapio-creditos" href="/fotos/creditos.html">Créditos das fotos</a>
                         </div>
 
                         <ResumoDoPedido

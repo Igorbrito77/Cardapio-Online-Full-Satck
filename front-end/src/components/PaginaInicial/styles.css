@@ -20,6 +20,14 @@
     color: var(--texto-suave);
 }
 
+.cardapio-creditos {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 16px;
+    font-size: 14px;
+}
+
 .categoria {
     margin-top: 32px;
 }
