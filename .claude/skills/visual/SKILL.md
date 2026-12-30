@@ -60,7 +60,10 @@ Medidas em 29/12/2026. São o ponto de partida do redesign, não achado em diff 
 - No celular, o formulário de login fica fora da tela, e o cardápio tem 1302 px de largura.
 - Branco sobre `#30C912` (`.button`) tem contraste de 2,2:1; o nome do usuário no cabeçalho, 2,5:1.
 - "Finalizar Pedido" fica no fim de uma página de 2.500 px, sem resumo do que foi escolhido.
-- Os campos do login não têm rótulo.
+- O item escolhido no cardápio só se distingue pela borda verde, sem ícone.
+- Foto do alimento sem `object-fit: cover` nem imagem substituta: link quebrado mostra o ícone do navegador.
+- As cores e a sombra de `ConfirmarPedido` são fixas no componente, sem token.
+- Os campos do login não têm rótulo visível, só `aria-label`.
 - `src/index.css` tira o contorno de foco de todos os elementos (`outline: 0`).
 - `public/index.html` está com `lang="en"`.
 
@@ -69,3 +72,5 @@ Medidas em 29/12/2026. São o ponto de partida do redesign, não achado em diff 
    fora dele e não carrega na tela, e o contrário.
 2. A fonte em uso é a Quicksand, carregada em `public/index.html`. A Roboto importada em `src/index.css` não é usada.
 3. `.button` e `form input` são estilos globais de `src/index.css` e valem em todas as telas, com 60 px de altura.
+4. Um clique no fundo, ou um botão que fica desabilitado, tira o foco da janela sobre a página: com `onKeyDown` nela, o
+   Esc para de funcionar. Ouça Esc e Tab no `document`, como em `components/ConfirmarPedido`.

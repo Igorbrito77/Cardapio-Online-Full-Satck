@@ -36,3 +36,5 @@ Não invente a resposta. Pergunte ao escrever a spec que tocar no tema.
 ## Armadilhas
 1. O pedido é gravado em UTC, em coluna `timestamp` sem fuso: às 21h de Brasília, o banco já está no dia seguinte.
    Regra que depende do "dia" precisa converter para o horário local.
+2. A categoria é reconhecida pelo nome exato, na API (`ESCOLHA_UNICA`, em `pedido.service.ts`) e na tela (`CATEGORIAS`,
+   em `PaginaInicial`). Renomear no banco desliga o limite e some com os itens da tela, sem erro: mude os três juntos.

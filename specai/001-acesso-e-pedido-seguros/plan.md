@@ -1,6 +1,6 @@
 # Plano 001: Acesso e pedido seguros
 
-Status: aprovado
+Status: concluído
 Spec: `specai/001-acesso-e-pedido-seguros/spec.md`
 
 ## Impacto
@@ -65,7 +65,7 @@ As rotas continuam as mesmas: `/`, `/pedidos` e `/lista`.
 - **D5 - CORS só para o endereço do front.** Navegador não envia cookie com `origin: '*'`. O endereço vem de `FRONT_ORIGEM`, com `http://localhost:3000` no compose. Abrir por `127.0.0.1` ou pelo IP da rede não funciona; o endereço da API já é fixo em `localhost` hoje.
 - **D6 - Conexão com o banco lida das variáveis `DB_*`.** Hoje elas existem no compose e são ignoradas, com a porta errada (5440, que é a externa). É isso que permite apontar os testes para outro banco. Usuário e senha locais continuam no compose, para o `docker compose up` seguir funcionando sem preparo.
 - **D7 - Banco de teste separado, em memória.** Serviço `db-teste` no compose, em um perfil que o `docker compose up` não inicia. O `check.sh` sobe e remove. Testado: pronto em 2 segundos, com os mesmos arquivos SQL. Os testes se recusam a rodar se o banco não for esse.
-- **D8 - Consultas SQL saem do log.** O `logging: true` grava os parâmetros, e foi assim que a senha apareceu. Ficam erros, avisos e migrations.
+- **D8 - Consultas SQL saem do log.** O `logging: true` grava os parâmetros, e foi assim que a senha apareceu. Ficam avisos e migrations. O nível `error` também saiu, na revisão, pelo mesmo motivo; a falha de uma consulta aparece pelo `FiltroDeErros`.
 - **D9 - Jest do front corrigido por configuração.** Testado: mapear `react-router/dom` no `package.json` e definir `TextEncoder` no `setupTests.js` bastam. Não é preciso trocar o Create React App agora.
 - **D10 - Comando para gerar o hash de uma senha.** Sem os endpoints de usuário, conta nova é criada por SQL, e ninguém escreve um hash à mão.
 
@@ -160,9 +160,11 @@ As rotas continuam as mesmas: `/`, `/pedidos` e `/lista`.
 | CA20 | fase 6 | fase 6 |
 
 ## Verificação e colheita
-- [ ] `revisor-aceite`
-- [ ] `revisor-invariantes`
-- [ ] `colhedor`
+- [x] `revisor-aceite`: uma lacuna, na RN06. Com a sessão vencida, "Novo Pedido" ainda abria o cardápio. Corrigida
+- [x] `revisor-invariantes`: cinco violações pequenas corrigidas, com teste nas de comportamento. Ícone de seleção e imagem substituta ficaram para o redesign, na skill `visual`
+- [x] `colhedor`: sete armadilhas novas nas skills
+
+Fora do plano: o `webpack` do front ficou fixo na 5.111.1, porque a 5.114.5 travava o servidor de desenvolvimento.
 
 Ressalvas aceitas:
 - Login e cardápio continuam com os problemas visuais conhecidos (campos sem rótulo, contraste, celular). São da spec do redesign.

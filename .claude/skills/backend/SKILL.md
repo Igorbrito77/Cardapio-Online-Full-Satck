@@ -62,3 +62,9 @@ Não são achado em diff que não toque nelas; ao tocar, corrija ou pergunte.
 4. O Postgres guarda microssegundos, e o JavaScript, milissegundos: teste que grava uma data e a compara logo depois
    precisa de folga.
 5. `senhaHash` tem `select: false`: só vem do banco com `addSelect`, para não sair em resposta por engano.
+6. Os níveis `query` e `error` do `logging` do TypeORM gravam os parâmetros da consulta, e o objeto do erro do banco
+   também os traz. Não os ligue em `database/opcoes.ts` e, no log de um erro, escreva só a pilha, como em `comum/erros.ts`.
+7. `array_agg` sem linhas devolve `null`, não lista vazia: use `coalesce(array_agg(...), '{}')`, como em
+   `pedido.service.ts`.
+8. O Postgres recusa o caractere `\0` em texto, e o erro vira 500: campo de texto novo que vai ao banco leva
+   `@NotContains('\0')`, como em `sessao/dto/credenciais.dto.ts`.

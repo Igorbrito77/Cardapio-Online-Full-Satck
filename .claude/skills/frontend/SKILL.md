@@ -12,7 +12,8 @@ description: >-
 - Uma pasta por componente em `front-end/src/components/<Nome>/`, com `index.js` e `styles.css`. Rotas em `src/routes.js`.
 - Chamada à API sempre pela instância de `src/services/api.js`, o único lugar com o endereço dela. Para buscar uma lista,
   `useBusca`; para o texto de um erro, `lerMensagem`.
-- Quem está logado vem de `useSessao()`, em `src/sessao/`. Tela que exige login fica dentro de `RotaPrivada`.
+- Quem está logado vem de `useSessao()`, em `src/sessao/`. Tela que exige login fica dentro de `RotaPrivada`,
+  que confere a sessão a cada troca de tela e quando a janela volta ao foco.
 - Sessão vencida é tratada uma vez, em `api.js`, que leva ao login. A tela não precisa conferir 401.
 - Mensagem na tela: componente `Aviso`.
 - Aparência e textos de interface: skill `visual`.
@@ -44,3 +45,7 @@ Enquanto não forem decididas, siga o que existe: Create React App e CSS por com
 3. O Jest 27 do Create React App não lê o campo `exports` dos pacotes. Se um teste não encontrar um módulo que a tela
    encontra, aponte o arquivo em `moduleNameMapper`, no `package.json`, como foi feito com o `react-router/dom`.
 4. Rodar `npm run build` sem `BUILD_PATH=/tmp/build` cria a pasta `build/` como root na sua máquina.
+5. O `webpack` está fixo na 5.111.1 pelo `overrides` do `package.json`: com a 5.114.5, o servidor de desenvolvimento trava
+   em "Compiling..." quando vários arquivos mudam juntos, até reiniciar. Antes de tirar o `overrides`, repita esse teste.
+6. Abrir o endereço num teste confere a sessão na carga e esconde falha na troca de tela. Teste de sessão vencida navega
+   por clique, como o CA09 do "Novo Pedido" em `App.test.js`.
