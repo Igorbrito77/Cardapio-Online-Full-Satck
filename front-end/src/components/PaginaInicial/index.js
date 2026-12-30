@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa';
 
 import './styles.css'
 import { useBusca } from '../../services/useBusca';
+import { useSessao } from '../../sessao';
 import Aviso from '../Aviso';
 import Cabecalho from '../Cabecalho';
 import CartaoAlimento from '../CartaoAlimento';
@@ -21,9 +22,13 @@ const CATEGORIAS = [
 function PaginaInicial() {
     const navigate = useNavigate();
     const { estado, dados: alimentos, tentar } = useBusca('alimento');
-    const [selecionados, setSelecionados] = useState([]); // ids, de todas as categorias
+    const { lerEscolhaGuardada, anotarEscolha } = useSessao();
+    const [selecionados, setSelecionados] = useState(lerEscolhaGuardada); // ids, de todas as categorias
     const [confirmando, setConfirmando] = useState(false);
     const [avisoVazio, setAvisoVazio] = useState(false);
+
+    // Se a sessão vencer aqui, a escolha volta quando o mesmo usuário entrar. Ao sair da tela, ela é esquecida.
+    useEffect(() => anotarEscolha(selecionados), [selecionados, anotarEscolha]);
 
     const dataAtual = new Date().toLocaleDateString('pt-BR', {
         year: 'numeric',
@@ -36,6 +41,7 @@ function PaginaInicial() {
 
     const daCategoria = ({ nome }) => alimentos.filter((alimento) => alimento.categoria_nome === nome);
     const escolhidosDa = (categoria) => daCategoria(categoria).filter(({ id }) => selecionados.includes(id));
+    const escolhidos = CATEGORIAS.flatMap(escolhidosDa); // só o que ainda está no cardápio
 
     function alternar(alimento, categoria) {
         setAvisoVazio(false);
@@ -49,7 +55,7 @@ function PaginaInicial() {
     }
 
     function finalizar() {
-        if (selecionados.length === 0) setAvisoVazio(true);
+        if (escolhidos.length === 0) setAvisoVazio(true);
         else setConfirmando(true);
     }
 
@@ -98,7 +104,7 @@ function PaginaInicial() {
                         </div>
 
                         <ResumoDoPedido
-                            itens={CATEGORIAS.flatMap(escolhidosDa)}
+                            itens={escolhidos}
                             aviso={avisoVazio && 'Escolha pelo menos um item antes de finalizar.'}
                             aoRetirar={({ id }) => setSelecionados((atuais) => atuais.filter((atual) => atual !== id))}
                             aoFinalizar={finalizar}
@@ -113,7 +119,7 @@ function PaginaInicial() {
                         titulo: categoria.noResumo,
                         nomes: escolhidosDa(categoria).map(({ nome }) => nome),
                     }))}
-                    alimentoIds={selecionados}
+                    alimentoIds={escolhidos.map(({ id }) => id)}
                     aoFechar={() => setConfirmando(false)}
                     aoConcluir={() => navigate('/pedidos')}
                 />

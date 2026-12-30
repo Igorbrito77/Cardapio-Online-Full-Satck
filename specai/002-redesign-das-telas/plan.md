@@ -58,10 +58,10 @@ Branch `feature/002-redesign-das-telas`, com um commit por fase. O primeiro leva
 ### Fase 4: Retomar a escolha
 > Atende: RN20
 
-- [ ] API: `id` na resposta de `POST` e `GET /sessao`, no Swagger e nos testes (D4)
-- [ ] `src/sessao/`: guarda a escolha só quando a sessão se perde (D6), devolve ao mesmo `id` e descarta ao sair, ao trocar de usuário ou depois de usada
-- [ ] Testes: mesmo usuário, outro usuário de mesmo nome, saída por conta própria e nenhum envio automático
-- [ ] `./scripts/check.sh` verde
+- [x] API: `id` na resposta de `POST` e `GET /sessao`, no Swagger e nos testes (D4)
+- [x] `src/sessao/`: guarda a escolha só quando a sessão se perde (D6), devolve ao mesmo `id` e descarta ao sair, ao trocar de usuário ou depois de usada
+- [x] Testes: mesmo usuário, outro usuário de mesmo nome, saída por conta própria e nenhum envio automático
+- [x] `./scripts/check.sh` verde
 
 ### Fase 5: Fotos
 > Atende: RN13, BT05

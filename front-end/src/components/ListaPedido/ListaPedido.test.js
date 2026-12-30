@@ -13,7 +13,7 @@ const pedido = {
 
 function abrir(respostaDosPedidos) {
     const chamadas = simularApi({
-        'get sessao': ok({ nome: 'Igor' }),
+        'get sessao': ok({ id: 1, nome: 'Igor' }),
         'get pedido': respostaDosPedidos,
         'get alimento': ok([]),
     });

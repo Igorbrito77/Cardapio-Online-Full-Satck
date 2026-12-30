@@ -14,7 +14,7 @@ const envios = (chamadas) => chamadas.filter(({ rota }) => rota === 'post pedido
 
 async function abrir(respostas = {}) {
     const chamadas = simularApi({
-        'get sessao': ok({ nome: 'Igor' }),
+        'get sessao': ok({ id: 1, nome: 'Igor' }),
         'get alimento': ok(alimentos),
         'get pedido': ok([]),
         ...respostas,
@@ -196,4 +196,67 @@ test('se o cardápio não carregar, avisa e tenta de novo', async () => {
     resposta = ok(alimentos);
     userEvent.click(tentar);
     expect(await screen.findByRole('button', { name: 'Arroz' })).toBeInTheDocument();
+});
+
+describe('002 CA19: sessão vencida no meio do pedido', () => {
+    /** Igor escolhe Arroz e Lasanha, a sessão vence ao confirmar e alguém entra na mesma página. */
+    async function vencerEEntrar(quemEntra) {
+        let sessao = ok({ id: 1, nome: 'Igor' });
+        const chamadas = await abrir({
+            'get sessao': () => sessao,
+            'post pedido': () => (sessao = sessaoVencida),
+            'post sessao': () => (sessao = ok(quemEntra)),
+        });
+        userEvent.click(await screen.findByRole('button', { name: 'Arroz' }));
+        userEvent.click(botao('Lasanha'));
+        userEvent.click(botao('Finalizar pedido'));
+        userEvent.click(botao('Confirmar'));
+        await entrar();
+        return chamadas;
+    }
+
+    async function entrar() {
+        userEvent.type(await screen.findByLabelText('E-mail'), 'alguem@gmail.com');
+        userEvent.type(screen.getByLabelText('Senha'), '123');
+        userEvent.click(botao('Entrar'));
+    }
+
+    test('o mesmo usuário volta ao cardápio com os itens marcados, e nada é enviado sozinho', async () => {
+        const chamadas = await vencerEEntrar({ id: 1, nome: 'Igor' });
+        expect(await screen.findByRole('button', { name: 'Arroz' })).toHaveAttribute('aria-pressed', 'true');
+        expect(botao('Lasanha')).toHaveAttribute('aria-pressed', 'true');
+        expect(botao('Feijão')).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(envios(chamadas)).toHaveLength(1); // só o que foi recusado
+    });
+
+    test('outro usuário, mesmo com o mesmo nome, não recebe a escolha', async () => {
+        await vencerEEntrar({ id: 9, nome: 'Igor' });
+        userEvent.click(await screen.findByRole('link', { name: 'Fazer o primeiro pedido' }));
+        expect(await screen.findByRole('button', { name: 'Arroz' })).toHaveAttribute('aria-pressed', 'false');
+        expect(botao('Escolha um item')).toBeInTheDocument();
+    });
+
+    test('quem sai por conta própria não encontra a escolha ao voltar', async () => {
+        let sessao = ok({ id: 1, nome: 'Igor' });
+        await abrir({
+            'get sessao': () => sessao,
+            'delete sessao': () => { sessao = sessaoVencida; return ok('', 204); },
+            'post sessao': () => (sessao = ok({ id: 1, nome: 'Igor' })),
+        });
+        userEvent.click(await screen.findByRole('button', { name: 'Arroz' }));
+        userEvent.click(botao('Igor'));
+        userEvent.click(botao('Sair'));
+        await entrar();
+        userEvent.click(await screen.findByRole('link', { name: 'Fazer o primeiro pedido' }));
+        expect(await screen.findByRole('button', { name: 'Arroz' })).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    test('voltar aos pedidos sem finalizar esquece a escolha', async () => {
+        await abrir();
+        userEvent.click(await screen.findByRole('button', { name: 'Arroz' }));
+        userEvent.click(screen.getByRole('link', { name: 'Voltar' }));
+        userEvent.click(await screen.findByRole('link', { name: 'Fazer o primeiro pedido' }));
+        expect(await screen.findByRole('button', { name: 'Arroz' })).toHaveAttribute('aria-pressed', 'false');
+    });
 });

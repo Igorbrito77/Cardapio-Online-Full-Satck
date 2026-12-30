@@ -58,14 +58,14 @@ describe('Sessão (e2e)', () => {
       .send({ email: 'igor@gmail.com', senha: '123' })
       .expect(200);
 
-    expect(resposta.body).toEqual({ nome: 'Igor' });
+    expect(resposta.body).toEqual({ id: 1, nome: 'Igor' });
     const [cookie] = resposta.get('Set-Cookie') ?? [];
     expect(cookie).toContain('HttpOnly');
     expect(cookie).toContain('SameSite=Strict');
     await api()
       .get('/sessao')
       .set('Cookie', lerCookie(resposta))
-      .expect(200, { nome: 'Igor' });
+      .expect(200, { id: 1, nome: 'Igor' });
   });
 
   it.each([
@@ -184,7 +184,7 @@ describe('Sessão (e2e)', () => {
       .post('/sessao')
       .set('Cookie', deIgor)
       .send({ email: 'joao@gmail.com', senha: '123' })
-      .expect(200, { nome: 'João' });
+      .expect(200, { id: 2, nome: 'João' });
     await api().get('/sessao').set('Cookie', deIgor).expect(401);
   });
 

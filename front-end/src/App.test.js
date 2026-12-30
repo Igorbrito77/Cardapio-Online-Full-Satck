@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import App from './App';
 import { ok, recusa, semResposta, semSessao, sessaoVencida, simularApi } from './testes/apiFalsa';
 
-const logado = { 'get sessao': ok({ nome: 'Igor' }), 'get pedido': ok([]), 'get alimento': ok([]) };
+const logado = { 'get sessao': ok({ id: 1, nome: 'Igor' }), 'get pedido': ok([]), 'get alimento': ok([]) };
 
 function abrir(endereco) {
     window.history.pushState(null, '', endereco);
@@ -33,7 +33,7 @@ test('CA01: entrar leva aos pedidos, com o nome no cabeçalho', async () => {
     const chamadas = simularApi({
         ...logado,
         'get sessao': () => sessao,
-        'post sessao': () => (sessao = ok({ nome: 'Igor' })),
+        'post sessao': () => (sessao = ok({ id: 1, nome: 'Igor' })),
     });
     abrir('/');
     await preencherEEntrar('igor@gmail.com', '123');
@@ -151,7 +151,7 @@ test('CA09: sessão vencida durante o uso leva ao login com o aviso', async () =
 });
 
 test('CA09: com a sessão vencida, "Novo pedido" leva ao login, e não ao cardápio', async () => {
-    let sessao = ok({ nome: 'Igor' });
+    let sessao = ok({ id: 1, nome: 'Igor' });
     simularApi({
         ...logado,
         'get sessao': () => sessao,
@@ -167,13 +167,13 @@ test('CA09: com a sessão vencida, "Novo pedido" leva ao login, e não ao cardá
 });
 
 test('se outra aba trocou de usuário, a volta à janela mostra o nome e os pedidos dele', async () => {
-    let sessao = ok({ nome: 'Igor' });
+    let sessao = ok({ id: 1, nome: 'Igor' });
     let pedidos = ok([{ id: 1, numero: 71, data: '2026-12-29T12:00:00.000Z', alimentos: [{ id: 1, nome: 'Arroz' }] }]);
     simularApi({ ...logado, 'get sessao': () => sessao, 'get pedido': () => pedidos });
     abrir('/pedidos');
     await screen.findByText('Pedido nº 71');
 
-    sessao = ok({ nome: 'João' });
+    sessao = ok({ id: 2, nome: 'João' });
     pedidos = ok([]);
     fireEvent.focus(window);
     expect(await screen.findByRole('button', { name: 'João' })).toBeInTheDocument();
@@ -187,7 +187,7 @@ test('sem resposta ao verificar a sessão, oferece tentar de novo', async () => 
     abrir('/pedidos');
     const tentar = await screen.findByRole('button', { name: 'Tentar de novo' });
 
-    resposta = ok({ nome: 'Igor' });
+    resposta = ok({ id: 1, nome: 'Igor' });
     userEvent.click(tentar);
     expect(await screen.findByRole('button', { name: 'Igor' })).toBeInTheDocument();
 });
