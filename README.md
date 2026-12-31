@@ -7,7 +7,7 @@ Este é um projeto **Full Stack** desenvolvido para gerenciar pedidos de refeiç
 Atualmente, é uma aplicação pequena, desenvolvida apenas para integrar front-end, back-end e banco de dados. No futuro, o sistema poderá receber novas funcionalidades e recursos mais complexos.
 
 ### Entrar
-<img src="/front-end/public/prints_readme/tela1.png" alt="Tela de login, com o castor cozinheiro ao lado do formulário">
+<img src="/front-end/public/prints_readme/tela_login.png" alt="Tela de login, com o castor cozinheiro ao lado do formulário">
 
 ### Montar o pedido
 <img src="/front-end/public/prints_readme/tela4.png" alt="Cardápio em cartões com foto, com cinco itens escolhidos e o resumo ao lado">
@@ -21,10 +21,23 @@ Atualmente, é uma aplicação pequena, desenvolvida apenas para integrar front-
 <img src="/front-end/public/prints_readme/tela8.png" alt="Lista de funcionários, com as opções de editar e desativar cada conta">
 
 ### No celular
-<img src="/front-end/public/prints_readme/tela6.png" width="300" alt="Cardápio em duas colunas, com a barra do resumo embaixo"> <img src="/front-end/public/prints_readme/tela7.png" width="300" alt="Pedidos anteriores em cartões">
+<img src="/front-end/public/prints_readme/tela_celular_cardapio.png" width="300" alt="Cardápio em duas colunas, com a barra do resumo embaixo"> <img src="/front-end/public/prints_readme/tela_celular_pedidos.png" width="300" alt="Pedidos anteriores em cartões">
 
 ### API
-<img src="/front-end/public/prints_readme/tela_api.png" alt="Swagger com os endpoints da API">
+<img src="/front-end/public/prints_readme/tela_swagger.png" alt="Swagger com os endpoints da API">
+
+---
+
+### 🤖 Última atualização: estrutura do Claude
+
+O projeto foi criado sem IA. Na última atualização, recebeu a estrutura do **Claude Code**, para ajudar a melhorá-lo mais
+rapidamente, sem perder o padrão do código nem as regras de negócio:
+
+- `CLAUDE.md`: visão geral do projeto, comandos e o passo a passo de cada mudança  
+- `.claude/skills/`: regras de negócio e convenções da API, do front-end e do visual  
+- `.claude/agents/`: agentes que revisam cada entrega e registram o que ela ensinou  
+- `.claude/hooks/`: trava que mantém o `git push` manual  
+- `specai/`: especificação e plano de cada funcionalidade
 
 ---
 
