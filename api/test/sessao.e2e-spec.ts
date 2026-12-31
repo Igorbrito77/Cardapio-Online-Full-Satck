@@ -1,9 +1,9 @@
-import { ConsoleLogger } from '@nestjs/common';
 import * as request from 'supertest';
 import { DataSource } from 'typeorm';
 import { gerarHash } from '../src/users/senha';
 import {
   type Api,
+  capturarLog,
   entrar,
   lerCookie,
   limparPedidosESessoes,
@@ -22,35 +22,11 @@ describe('Sessão (e2e)', () => {
     )[0].total;
 
   beforeAll(async () => {
-    app = await subirApi();
+    app = await subirApi('sessao_teste');
     banco = app.get(DataSource);
   });
   beforeEach(() => limparPedidosESessoes(app));
   afterAll(() => app.close());
-
-  /** Tudo o que foi escrito na saída enquanto a função rodava. */
-  async function capturarLog(executar: () => Promise<void>): Promise<string> {
-    const escrito: string[] = [];
-    const guardar = (...partes: unknown[]) => {
-      escrito.push(partes.map((parte) => JSON.stringify(parte)).join(' '));
-      return true;
-    };
-    const espioes = [
-      jest.spyOn(process.stdout, 'write').mockImplementation(guardar),
-      jest.spyOn(process.stderr, 'write').mockImplementation(guardar),
-      ...(['log', 'info', 'warn', 'error', 'debug'] as const).map((metodo) =>
-        jest.spyOn(console, metodo).mockImplementation(guardar),
-      ),
-    ];
-    try {
-      app.useLogger(new ConsoleLogger());
-      await executar();
-    } finally {
-      espioes.forEach((espiao) => espiao.mockRestore());
-      app.useLogger(false);
-    }
-    return escrito.join('\n');
-  }
 
   it('CA01: entra com e-mail e senha corretos', async () => {
     const resposta = await api()
@@ -58,14 +34,18 @@ describe('Sessão (e2e)', () => {
       .send({ email: 'igor@gmail.com', senha: '123' })
       .expect(200);
 
-    expect(resposta.body).toEqual({ nome: 'Igor' });
+    expect(resposta.body).toEqual({
+      id: 1,
+      nome: 'Igor',
+      perfil: 'funcionario',
+    });
     const [cookie] = resposta.get('Set-Cookie') ?? [];
     expect(cookie).toContain('HttpOnly');
     expect(cookie).toContain('SameSite=Strict');
     await api()
       .get('/sessao')
       .set('Cookie', lerCookie(resposta))
-      .expect(200, { nome: 'Igor' });
+      .expect(200, { id: 1, nome: 'Igor', perfil: 'funcionario' });
   });
 
   it.each([
@@ -184,13 +164,13 @@ describe('Sessão (e2e)', () => {
       .post('/sessao')
       .set('Cookie', deIgor)
       .send({ email: 'joao@gmail.com', senha: '123' })
-      .expect(200, { nome: 'João' });
+      .expect(200, { id: 2, nome: 'João', perfil: 'funcionario' });
     await api().get('/sessao').set('Cookie', deIgor).expect(401);
   });
 
   it('CA11: a senha não fica no banco nem no log', async () => {
     const senha = 'Senha-Que-Nao-Pode-Vazar';
-    const log = await capturarLog(async () => {
+    const log = await capturarLog(app, async () => {
       await banco.query(
         `INSERT INTO usuario (nome, email, senha_hash) VALUES ('Teste', 'vazamento@teste.com', $1)`,
         [await gerarHash(senha)],
@@ -227,7 +207,7 @@ describe('Sessão (e2e)', () => {
   });
 
   it('consulta que falha não leva os parâmetros para o log', async () => {
-    const log = await capturarLog(() =>
+    const log = await capturarLog(app, () =>
       expect(
         banco.query(
           `INSERT INTO usuario (nome, email, senha_hash) VALUES ($1, 'igor@gmail.com', 'x')`,

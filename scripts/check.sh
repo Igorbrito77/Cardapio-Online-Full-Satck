@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verificação completa, em container: tipos, lint, build e testes. As etapas rodam em paralelo.
+# Verificação completa, em container: tipos, lint, cores, build e testes. As etapas rodam em paralelo.
 # Uso: ./scripts/check.sh [api|front]
 # O e2e da API usa o serviço db-teste, um banco na memória que sobe e some aqui. O de desenvolvimento não é tocado.
 set -uo pipefail
@@ -9,6 +9,22 @@ alvo="${1:-tudo}"
 case "$alvo" in tudo | api | front) ;; *) echo "Uso: $0 [api|front]" >&2; exit 2 ;; esac
 
 docker compose config -q 2>/dev/null || { docker compose config -q; exit 1; }
+
+# Roda no container do front (grep do busybox). Acha hexadecimal, rgb()/hsl() e nome de cor do CSS em propriedade de cor.
+read -r -d '' FRONT_CORES <<'FIM'
+NOMES='aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen'
+FORA="(.*[^a-z-])?($NOMES)([^a-z-]|\$)"
+: >/tmp/achados
+for padrao in \
+  '#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})([^0-9a-z_-]|$)' \
+  '(rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(' \
+  "(color|background|border|outline|shadow|fill|stroke)[a-z-]*[^[:alnum:]-]{0,2}[[:space:]]*[:=]$FORA" \
+  "drop-shadow\($FORA"; do
+  grep -rnEi --include='*.css' --include='*.js' --include='*.jsx' --exclude='*.test.js' -e "$padrao" src/components >>/tmp/achados
+  [ $? -ge 2 ] && exit 2
+done
+if [ -s /tmp/achados ]; then cat /tmp/achados; echo 'Cor fixa: use um token de src/index.css'; exit 1; fi
+FIM
 
 logs=$(mktemp -d)
 ao_sair() {
@@ -37,6 +53,9 @@ if [ "$alvo" != front ]; then
 fi
 if [ "$alvo" != api ]; then
   etapa front-lint manager "npx eslint --ext .js,.jsx --max-warnings 0 src"
+  # Cor escrita direto nos componentes: as telas usam os tokens de src/index.css. Não vê valor em outra linha nem fora
+  # de src/components.
+  etapa front-cores manager "$FRONT_CORES"
   etapa front-build manager "BUILD_PATH=/tmp/build npm run build" # fora da pasta montada, para não criar arquivo do root
   etapa front-testes manager "npm test"
 fi

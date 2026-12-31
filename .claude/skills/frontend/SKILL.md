@@ -11,16 +11,29 @@ description: >-
 ## Organização
 - Uma pasta por componente em `front-end/src/components/<Nome>/`, com `index.js` e `styles.css`. Rotas em `src/routes.js`.
 - Chamada à API sempre pela instância de `src/services/api.js`, o único lugar com o endereço dela. Para buscar uma lista,
-  `useBusca`; para o texto de um erro, `lerMensagem`.
+  `useBusca`; se ela pode crescer, `useListaPaginada` com o componente `Paginacao`; para o texto de um erro, `lerMensagem`.
 - Quem está logado vem de `useSessao()`, em `src/sessao/`. Tela que exige login fica dentro de `RotaPrivada`,
-  que confere a sessão a cada troca de tela e quando a janela volta ao foco.
+  que confere a sessão a cada troca de tela e quando a janela volta ao foco. A que é só do administrador fica também em
+  `RotaDeAdministrador`.
 - Sessão vencida é tratada uma vez, em `api.js`, que leva ao login. A tela não precisa conferir 401.
+- A mesma pessoa é reconhecida pelo `id` que a API devolve, nunca pelo nome, que se repete.
+- Escolha do cardápio que sobrevive à sessão vencida: `lerEscolhaGuardada` e `anotarEscolha`, de `useSessao()`. Fica só na
+  memória, e some ao sair, ao trocar de usuário ou ao recarregar a página. `ConfirmarPedido` a esvazia (`aoGravar`) assim
+  que o `POST /pedido` é confirmado: sem isso, um 401 com a janela de sucesso aberta a devolveria marcada, e um novo
+  "Finalizar" duplicaria o pedido.
+- A página da lista fica no endereço (`?pagina=2`). Quem sai da lista para editar leva a página no `state` da navegação, para
+  voltar a ela, como em `FormularioFuncionario`.
+- Depois de gravar, `mudar`, de `useBusca`, aplica à lista o que a API devolveu.
+- Se o pedido é de hoje, quem diz é a API (`pedido_de_hoje` na lista, ou `GET /pedido/hoje`). Um instante vira data na tela por `formatarDia`, de
+  `src/services/data.js`, sempre em Brasília. A `data` do resumo já é um dia (`2026-12-31`): nela, só reordene o texto,
+  porque `new Date` a lê como meia-noite em UTC, que aqui ainda é a véspera.
 - Mensagem na tela: componente `Aviso`.
 - Aparência e textos de interface: skill `visual`.
 
 ## Testes
 O teste fica ao lado do componente. `simularApi`, em `src/testes/apiFalsa.js`, troca só a rede: o resto do `api.js` roda de
-verdade. Procure os elementos pelo que a pessoa vê, como o texto e o papel, e não pela classe CSS.
+verdade. Lista em páginas é simulada com `paginado`. Procure os elementos pelo que a pessoa vê, como o texto e o papel, e
+não pela classe CSS.
 
 ## Invariantes
 1. Só componente de função, com hooks.
@@ -49,3 +62,7 @@ Enquanto não forem decididas, siga o que existe: Create React App e CSS por com
    em "Compiling..." quando vários arquivos mudam juntos, até reiniciar. Antes de tirar o `overrides`, repita esse teste.
 6. Abrir o endereço num teste confere a sessão na carga e esconde falha na troca de tela. Teste de sessão vencida navega
    por clique, como o CA09 do "Novo Pedido" em `App.test.js`.
+7. Link para página estática de `public/` recarrega a aplicação e perde o que só está na memória, como a escolha do
+   cardápio. Abra em outra aba (`target="_blank" rel="noopener noreferrer"`), como em `PaginaInicial`.
+8. Botão que fica desabilitado no envio perde o foco no navegador, mas não no Jest. Se ele continua na tela depois, use
+   `useFocoDeVolta`, de `src/services/`.

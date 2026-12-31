@@ -1,0 +1,21 @@
+.pedido-itens {
+    margin: 16px 0;
+}
+
+.pedido-itens dt {
+    margin-top: 12px;
+    color: var(--texto-suave);
+    font-size: 14px;
+}
+
+.pedido-itens dd {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.pedido-sucesso {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--principal);
+    font-size: 48px;
+}

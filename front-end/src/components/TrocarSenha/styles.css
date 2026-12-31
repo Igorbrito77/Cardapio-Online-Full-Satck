@@ -1,0 +1,11 @@
+.senha-form {
+    display: flex;
+    flex-direction: column;
+    max-width: 480px;
+    margin-top: 16px;
+    padding: 8px 24px 24px;
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    background: var(--superficie);
+    box-shadow: var(--sombra);
+}

@@ -17,6 +17,16 @@ export class SemSessao extends ErroDaApi {
   }
 }
 
+export class SemPermissao extends ErroDaApi {
+  constructor() {
+    super(
+      HttpStatus.FORBIDDEN,
+      'SEM_PERMISSAO',
+      'Só o administrador pode fazer isso.',
+    );
+  }
+}
+
 export class SessaoVencida extends ErroDaApi {
   constructor() {
     super(

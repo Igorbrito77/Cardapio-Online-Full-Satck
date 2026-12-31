@@ -8,32 +8,58 @@ description: >-
 
 # Padrão visual
 
-Estado: o padrão quase não existe no código. `front-end/src/index.css` só tem os tokens que as mensagens usam; as outras
-cores estão soltas nos arquivos, e há três verdes diferentes nos botões principais. Esta skill traz os princípios; a
-paleta, as fontes e as medidas serão decididas na spec do redesign e registradas aqui. Até lá, NÃO invente paleta nova em mudança pequena: siga as cores da tela.
+Estado: o padrão foi definido na spec `002-redesign-das-telas` e vale em todas as telas. Os tokens e os botões ficam em
+`front-end/src/index.css`; o resto, no `styles.css` de cada componente. A etapa `front-cores` do `check.sh` recusa, em
+`.css`, `.js` e `.jsx` de `src/components/`, hexadecimal, `rgb(`/`hsl(` e nome de cor do CSS em propriedade de cor. Não vê valor
+em outra linha, nem arquivo fora de `src/components/`: aí a revisão é por leitura.
 
 ## Identidade
 A marca é o castor cozinheiro (`front-end/src/assets/castor.png`), com marrom, dourado, preto e creme. O tom é acolhedor
 e de comida caseira. A foto do prato é a protagonista: o resto da tela não disputa atenção com ela.
 
 ## Papéis de cor
-Quando a paleta for definida, cada papel vira um token em `front-end/src/index.css`.
+Contraste medido sobre o fundo em que cada cor é usada.
 
-| Token | Para |
+| Token | Cor | Para |
+|---|---|---|
+| `--texto`, `--texto-suave` | `#2B1D12`, `#6A5747` | Texto (15,2:1); informação de apoio (6,4:1) |
+| `--sobre-escuro` | `#FFFFFF` | Texto sobre `--principal` e `--cabecalho` |
+| `--fundo`, `--superficie` | `#FBF6EC`, `#FFFFFF` | Página; cartão e bloco |
+| `--borda` | `#E8DDCB` | Divisória e cartão. Não serve para campo: o contraste é baixo |
+| `--borda-campo` | `#8C7560` | Contorno de campo (4,0:1) |
+| `--principal`, `--principal-forte` | `#8A4B14`, `#6B380D` | Ação principal; a mesma com o mouse em cima ou desabilitada |
+| `--principal-suave` | `#F8E7C6` | Fundo do item escolhido e do lugar da foto |
+| `--cabecalho`, `--destaque` | `#2B1D12`, `#E5A938` | Cabeçalho; detalhe dourado e foco sobre ele |
+| `--perigo` | `#B3261E` | Erro e retirada de item |
+| `--foco` | `#1D5FBF` | Contorno de foco. Some sobre o cabeçalho: lá, use `--destaque` |
+| `--sombra`, `--sombra-forte`, `--cortina` | | Cartão; o que flutua sobre a página; fundo atrás da janela |
+
+## Medidas
+- Letra: Quicksand, nos pesos 400, 600 e 700, carregada em `public/index.html`. Título da tela com 28 px, e 36 px na larga.
+- Larguras de mudança: 768 px (margens e títulos maiores, pedido em linha) e 1024 px (resumo ao lado do cardápio).
+- Conteúdo com até 1180 px, na classe `pagina`.
+- Toque: 44 x 44 px no mínimo; 48 px de altura em botão com texto e em campo.
+- Cantos: 8 px em botão, campo e aviso; 12 px em cartão; 16 px em bloco e janela.
+- Foto do alimento: 4:3, com até 80 KB.
+
+## Componentes
+| Para | Use |
 |---|---|
-| `--texto`, `--texto-suave` | Texto; informação de apoio |
-| `--fundo`, `--superficie` | Página; cartão e bloco |
-| `--borda` | Contorno e divisória |
-| `--principal`, `--principal-forte` | Ação principal; a mesma com o mouse em cima |
-| `--principal-suave` | Fundo do item selecionado |
-| `--perigo` | Erro e ação destrutiva |
-| `--foco` | Contorno de foco |
+| Ação principal e secundária | Classes `botao-principal` e `botao-secundario`, de `src/index.css` |
+| Mensagem | `Aviso` |
+| Alimento que se escolhe | `CartaoAlimento` |
+| O que já foi escolhido | `ResumoDoPedido`: um só, e o CSS o põe ao lado ou embaixo. Dois fariam o leitor de tela ler em dobro |
+| Janela sobre a página | `Janela`, que já cuida de foco, Tab, Esc e cortina |
+| Campos de formulário | Classe `formulario`, de `src/index.css`, com `formulario-ajuda` para o texto de apoio |
+| Senha | `CampoSenha`, com o botão que a mostra |
+| Trocar de página em uma lista | `Paginacao`, abaixo dela |
+| Voltar à tela anterior | Classe `voltar`, de `src/index.css` |
 
 ## Textos de interface
 - Botão é verbo: "Finalizar pedido". Durante o envio, vira "Enviando..." e fica desabilitado.
 - Carregando: "Carregando cardápio...". Falha: "Não foi possível carregar o cardápio.", com "Tentar de novo".
 - Lista vazia diz o próximo passo: "Você ainda não fez pedidos.", com "Fazer o primeiro pedido".
-- Categoria diz quanto dá para escolher: "Escolha 1" ou "Escolha quantos quiser".
+- Categoria diz quanto dá para escolher: "Escolha até 1" ou "Escolha quantos quiser".
 
 ## Invariantes
 1. Em tela nova ou refeita, cor e sombra SEMPRE por token. Faltou um tom? Crie o token, com o papel no nome.
@@ -56,21 +82,22 @@ O `check.sh` não vê aparência. Abra `http://localhost:3000` e confira:
 - a tela inteira só com Tab: ordem, contorno de foco e nada inalcançável.
 
 ## Pendências conhecidas
-Medidas em 29/12/2026. São o ponto de partida do redesign, não achado em diff que não toque nelas.
-- No celular, o formulário de login fica fora da tela, e o cardápio tem 1302 px de largura.
-- Branco sobre `#30C912` (`.button`) tem contraste de 2,2:1; o nome do usuário no cabeçalho, 2,5:1.
-- "Finalizar Pedido" fica no fim de uma página de 2.500 px, sem resumo do que foi escolhido.
-- O item escolhido no cardápio só se distingue pela borda verde, sem ícone.
-- Foto do alimento sem `object-fit: cover` nem imagem substituta: link quebrado mostra o ícone do navegador.
-- As cores e a sombra de `ConfirmarPedido` são fixas no componente, sem token.
-- Os campos do login não têm rótulo visível, só `aria-label`.
-- `src/index.css` tira o contorno de foco de todos os elementos (`outline: 0`).
-- `public/index.html` está com `lang="en"`.
+Não são achado em diff que não toque nelas.
+- Bolo no pote, Pavê de Bis, Frango grelhado e Sundae de Morango têm foto parecida, não exata.
 
 ## Armadilhas
-1. As fotos dos alimentos são links de outros sites, e alguns já não abrem. Confira no navegador: há link que responde
-   fora dele e não carrega na tela, e o contrário.
-2. A fonte em uso é a Quicksand, carregada em `public/index.html`. A Roboto importada em `src/index.css` não é usada.
-3. `.button` e `form input` são estilos globais de `src/index.css` e valem em todas as telas, com 60 px de altura.
+1. Endereço de foto que não existe em `public/` responde 200, com a página da aplicação no lugar. O status não prova que
+   a foto abre: confira o `content-type` ou o navegador.
+2. Foto nova só entra com licença CC0, domínio público ou CC BY, e com o crédito em `public/fotos/creditos.html`. A única
+   exceção é a do Guaracamp, escolhida pelo dono do projeto (spec 003), e a página de créditos diz isso.
+3. Barra presa na tela (`position: sticky`) cobre o item que recebe o foco: ele precisa de `scroll-margin`, como em
+   `CartaoAlimento`. Se a altura da barra mudar, mude o valor junto.
 4. Um clique no fundo, ou um botão que fica desabilitado, tira o foco da janela sobre a página: com `onKeyDown` nela, o
-   Esc para de funcionar. Ouça Esc e Tab no `document`, como em `components/ConfirmarPedido`.
+   Esc para de funcionar. Por isso `Janela` ouve Esc e Tab no `document`.
+5. `public/fotos/creditos.html` é página estática, fora do bundle: não lê os tokens de `index.css` e repete três
+   hexadecimais iguais a `--fundo`, `--texto` e `--principal`. É a única exceção à invariante 1: se esses tokens mudarem,
+   mude a página junto.
+6. Para medir tela em ambiente descartável: o Docker deste ambiente é snap e não enxerga `/tmp`, então copie os arquivos
+   com `docker cp` e use portas fora de 3000, 3077 e 5440.
+7. O Firefox sem janela não fica mais estreito que cerca de 500 px. Para medir 320 ou 375 px, abra a aplicação em um
+   `iframe` na mesma origem; o teste de teclado é feito fora dele.

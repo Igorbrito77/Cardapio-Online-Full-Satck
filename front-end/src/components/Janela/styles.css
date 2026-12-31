@@ -1,0 +1,52 @@
+.cortina {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: var(--cortina);
+}
+
+.janela {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    max-height: 100%;
+    padding: 24px;
+    overflow-y: auto;
+    border-radius: 16px;
+    background: var(--superficie);
+    box-shadow: var(--sombra-forte);
+}
+
+.janela h2 {
+    padding-right: 44px;
+    font-size: 26px;
+    line-height: 1.2;
+}
+
+.janela > .botao-principal {
+    width: 100%;
+    margin-top: 16px;
+}
+
+.janela-fechar {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 22px;
+}
+
+.janela-fechar:hover {
+    background: var(--principal-suave);
+}

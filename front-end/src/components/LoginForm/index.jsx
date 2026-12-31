@@ -3,8 +3,10 @@ import { useLocation } from 'react-router-dom';
 
 import './styles.css';
 import { lerMensagem } from '../../services/api';
+import { useFocoDeVolta } from '../../services/useFocoDeVolta';
 import { useSessao } from '../../sessao';
 import Aviso from '../Aviso';
+import Janela from '../Janela';
 import logoImg from '../../assets/castor.png';
 
 export default function LoginForm() {
@@ -14,7 +16,9 @@ export default function LoginForm() {
     const [email, setEmail] = useState('');
     const [senha, setSenha] = useState('');
     const [enviando, setEnviando] = useState(false);
+    const botao = useFocoDeVolta(enviando);
     const [erro, setErro] = useState(null);
+    const [semCadastro, setSemCadastro] = useState(false);
 
     async function realizar_login(e) {
         e.preventDefault();
@@ -36,41 +40,50 @@ export default function LoginForm() {
     }
 
     return (
-        <div className="logon-container">
-            <img src={logoImg} alt="Cardápio Diário" />
+        <main className="login">
+            <img className="login-marca" src={logoImg} alt="Cardápio Diário" />
 
-            <section className="form">
-                <form onSubmit={realizar_login} noValidate>
-                    <h1>Faça seu login</h1>
+            <form className="login-form formulario" onSubmit={realizar_login} noValidate>
+                <h1>Entrar</h1>
 
-                    {aviso && !erro && <Aviso>{aviso}</Aviso>}
-                    {erro && <Aviso tipo="erro">{erro}</Aviso>}
+                {aviso && !erro && <Aviso>{aviso}</Aviso>}
+                {erro && <Aviso tipo="erro">{erro}</Aviso>}
 
-                    <input
-                        type="email"
-                        placeholder="email"
-                        aria-label="E-mail"
-                        autoComplete="username"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                    />
+                <label htmlFor="email">E-mail</label>
+                <input
+                    id="email"
+                    type="email"
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                />
 
-                    <input
-                        type="password"
-                        placeholder="senha"
-                        aria-label="Senha"
-                        autoComplete="current-password"
-                        value={senha}
-                        onChange={(e) => setSenha(e.target.value)}
-                    />
+                <label htmlFor="senha">Senha</label>
+                <input
+                    id="senha"
+                    type="password"
+                    autoComplete="current-password"
+                    value={senha}
+                    onChange={(e) => setSenha(e.target.value)}
+                />
 
-                    <button className="button" type="submit" disabled={enviando}>
-                        {enviando ? 'Entrando...' : 'Entrar'}
-                    </button>
-
+                <button ref={botao} className="botao-principal" type="submit" disabled={enviando}>
+                    {enviando ? 'Entrando...' : 'Entrar'}
+                </button>
+                <button className="botao-secundario" type="button" onClick={() => setSemCadastro(true)}>
                     Não tenho cadastro
-                </form>
-            </section>
-        </div>
+                </button>
+            </form>
+
+            {semCadastro && (
+                <Janela titulo="Não tenho cadastro" aoFechar={() => setSemCadastro(false)}>
+                    <p className="login-orientacao">
+                        Peça ao administrador do refeitório para criar o seu cadastro. Ele vai informar o e-mail e a senha
+                        para você entrar.
+                    </p>
+                    <button className="botao-principal" onClick={() => setSemCadastro(false)}>Entendi</button>
+                </Janela>
+            )}
+        </main>
     );
 }

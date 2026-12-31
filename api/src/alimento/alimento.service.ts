@@ -21,6 +21,7 @@ export class AlimentoService {
         'categoria.nome as categoria',
       ])
       .leftJoinAndSelect('alimento.categoria', 'categoria')
+      .orderBy('alimento.id')
       .getRawMany();
   }
 }

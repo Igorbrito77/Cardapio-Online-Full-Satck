@@ -12,7 +12,8 @@ export class AlimentoController {
   @ApiOperation({ summary: 'Listar todos os alimentos' })
   @ApiResponse({
     status: 200,
-    description: 'Lista de alimentos retornada com sucesso.',
+    description:
+      'Lista de alimentos, em ordem de cadastro. `foto_url` é um caminho relativo (`/fotos/<nome>.jpg`), servido pelo front-end e não por esta API.',
   })
   async findAll() {
     return await this.alimentoService.findAll();

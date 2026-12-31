@@ -1,68 +1,63 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { MdFastfood } from 'react-icons/md'; // Ícone de recibo
+import { Link } from 'react-router-dom';
+import { FaPlus } from 'react-icons/fa';
 
 import './styles.css'
-import { useBusca } from '../../services/useBusca';
+import logoImg from '../../assets/castor.png';
+import { formatarDia } from '../../services/data';
+import { useListaPaginada } from '../../services/useListaPaginada';
 import Aviso from '../Aviso';
 import Cabecalho from '../Cabecalho';
+import Paginacao from '../Paginacao';
 
 function ListaPedido() {
-    const navigate = useNavigate();
-    const { estado, dados: pedidos, tentar } = useBusca('pedido');
+    const { estado, dados, itens: pedidos, tentar, titulo } = useListaPaginada('pedido');
+    const semPedidos = estado === 'pronto' && pedidos.length === 0;
+    const deHoje = dados.pedido_de_hoje;
 
     return (
-        <div>
+        <>
             <Cabecalho />
 
-            <div className="lista-pedido-container">
+            <main className="pagina">
+                <div className="pedidos-topo">
+                    <h1 ref={titulo} tabIndex={-1}>Pedidos anteriores</h1>
+                    {!semPedidos && !deHoje && (
+                        <Link className="botao-principal" to="/lista">
+                            <FaPlus aria-hidden="true" /> Novo pedido
+                        </Link>
+                    )}
+                </div>
 
-                <button className="botao-novo-pedido-2" onClick={() => navigate('/lista')}>
-                    <span className="icone"></span>
-                    Novo Pedido
-                </button>
-
-                <h2> Pedidos anteriores <MdFastfood aria-hidden="true" /></h2>
-
-                {estado === 'carregando' && <Aviso>Carregando pedidos...</Aviso>}
+                {deHoje && <Aviso>Você já fez o pedido de hoje: nº&nbsp;{deHoje}.</Aviso>}
+                {estado === 'carregando' && pedidos.length === 0 && <Aviso>Carregando pedidos...</Aviso>}
                 {estado === 'erro' && (
                     <Aviso tipo="erro" acao="Tentar de novo" aoAgir={tentar}>
                         Não foi possível carregar os pedidos.
                     </Aviso>
                 )}
-                {estado === 'pronto' && pedidos.length === 0 && (
-                    <Aviso>Você ainda não fez pedidos. Use "Novo Pedido" para fazer o primeiro.</Aviso>
+                {semPedidos && (
+                    <div className="pedidos-vazio">
+                        <img src={logoImg} alt="" />
+                        <p role="status">Você ainda não fez pedidos.</p>
+                        <Link className="botao-principal" to="/lista">Fazer o primeiro pedido</Link>
+                    </div>
                 )}
 
                 {pedidos.length > 0 && (
-                    <table className="tabela-refeicoes">
-                        <thead>
-                            <tr>
-                                <th>Número</th>
-                                <th>Data</th>
-                                <th>Refeição</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {pedidos.map((pedido) => (
-                                <tr key={pedido.id}>
-                                    <td>{pedido.numero}</td>
-                                    <td>
-                                        {new Date(pedido.data).toLocaleDateString('pt-BR', {
-                                            year: 'numeric',
-                                            month: '2-digit',
-                                            day: '2-digit',
-                                        })}
-                                    </td>
-                                    <td>{pedido.alimentos.map((alimento) => alimento.nome).join(', ')}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                    <ul className="pedidos" aria-busy={estado === 'carregando'}>
+                        {pedidos.map((pedido) => (
+                            <li key={pedido.id}>
+                                <strong>Pedido nº&nbsp;{pedido.numero}</strong>
+                                <time dateTime={pedido.data}>{formatarDia(pedido.data)}</time>
+                                <p>{pedido.alimentos.map(({ nome }) => nome).join(', ')}</p>
+                            </li>
+                        ))}
+                    </ul>
                 )}
-
-            </div>
-        </div>
+                <Paginacao {...dados} nome="pedidos" />
+            </main>
+        </>
     );
 }
 
