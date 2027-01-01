@@ -1,162 +1,169 @@
-# Cardápio Online - Projeto Full Stack
+# Cardápio Online - Full Stack Project
 
-## 🧾 Descrição do Projeto
+**English** · [Português](README.pt-BR.md)
 
-Este é um projeto **Full Stack** desenvolvido para gerenciar pedidos de refeições em ambientes como **lanchonetes**, **refeitórios empresariais**, **escolares** ou **universitários**. Os funcionários entram, montam o prato e fazem um pedido por dia. O **administrador** do refeitório cadastra os funcionários e vê quanto preparar de cada item. Tudo por meio de uma **interface web**.
+## 🧾 About the project
 
-Atualmente, é uma aplicação pequena, desenvolvida apenas para integrar front-end, back-end e banco de dados. No futuro, o sistema poderá receber novas funcionalidades e recursos mais complexos.
+*Cardápio* is Portuguese for "menu". This is a **full stack** project for managing meal orders in places such as **snack bars** and **company**, **school** or **university cafeterias**. Employees log in, build their plate and place one order a day. The cafeteria **administrator** registers employees and sees how much of each item to prepare. Everything happens in a **web interface**, which is in Portuguese.
 
-### Entrar
-<img src="/front-end/public/prints_readme/tela_login.png" alt="Tela de login, com o castor cozinheiro ao lado do formulário">
+For now, it is a small application, built to connect a front end, a back end and a database. New features and more complex functionality may be added in the future.
 
-### Montar o pedido
-<img src="/front-end/public/prints_readme/tela4.png" alt="Cardápio em cartões com foto, com cinco itens escolhidos e o resumo ao lado">
-<img src="/front-end/public/prints_readme/tela5.png" alt="Janela que confirma os itens antes de enviar o pedido">
+### Logging in
+<img src="/front-end/public/prints_readme/tela_login.png" alt="Login screen, with the beaver chef next to the form">
 
-### Pedidos anteriores
-<img src="/front-end/public/prints_readme/tela2.png" alt="Página 2 de 3 da lista de pedidos, com número, data e itens de cada um">
+### Building an order
+<img src="/front-end/public/prints_readme/tela4.png" alt="Menu shown as photo cards, with five items selected and the order summary on the side">
+<img src="/front-end/public/prints_readme/tela5.png" alt="Dialog that confirms the items before the order is sent">
 
-### Área do administrador
-<img src="/front-end/public/prints_readme/tela9.png" alt="Resumo do dia, com o total de pedidos e as porções de cada item por categoria">
-<img src="/front-end/public/prints_readme/tela8.png" alt="Lista de funcionários, com as opções de editar e desativar cada conta">
+### Previous orders
+<img src="/front-end/public/prints_readme/tela2.png" alt="Page 2 of 3 of the order list, with the number, date and items of each order">
 
-### No celular
-<img src="/front-end/public/prints_readme/tela_celular_cardapio.png" width="300" alt="Cardápio em duas colunas, com a barra do resumo embaixo"> <img src="/front-end/public/prints_readme/tela_celular_pedidos.png" width="300" alt="Pedidos anteriores em cartões">
+### Administrator area
+<img src="/front-end/public/prints_readme/tela9.png" alt="Daily summary, with the total number of orders and the portions of each item by category">
+<img src="/front-end/public/prints_readme/tela8.png" alt="Employee list, with options to edit and deactivate each account">
+
+### On mobile
+<img src="/front-end/public/prints_readme/tela_celular_cardapio.png" width="300" alt="Menu in two columns, with the summary bar at the bottom"> <img src="/front-end/public/prints_readme/tela_celular_pedidos.png" width="300" alt="Previous orders shown as cards">
 
 ### API
-<img src="/front-end/public/prints_readme/tela_swagger.png" alt="Swagger com os endpoints da API">
+<img src="/front-end/public/prints_readme/tela_swagger.png" alt="Swagger page with the API endpoints">
 
 ---
 
-### 🤖 Última atualização: estrutura do Claude
+### 🤖 Latest update: Claude setup
 
-O projeto foi criado sem IA. Na última atualização, recebeu a estrutura do **Claude Code**, para ajudar a melhorá-lo mais
-rapidamente, sem perder o padrão do código nem as regras de negócio:
+The project was created without AI. In the latest update, it got a **Claude Code** setup, to help improve it faster
+without losing the code style or the business rules:
 
-- `CLAUDE.md`: visão geral do projeto, comandos e o passo a passo de cada mudança  
-- `.claude/skills/`: regras de negócio e convenções da API, do front-end e do visual  
-- `.claude/agents/`: agentes que revisam cada entrega e registram o que ela ensinou  
-- `.claude/hooks/`: trava que mantém o `git push` manual  
-- `specai/`: especificação e plano de cada funcionalidade
+- `CLAUDE.md`: project overview, commands and the steps every change follows  
+- `.claude/skills/`: business rules and conventions for the API, the front end and the visual design  
+- `.claude/agents/`: agents that review each delivery and record what was learned from it  
+- `.claude/hooks/`: a guard that keeps `git push` manual  
+- `specai/`: the spec and plan for each feature
 
----
-
-### 💻 Front-end
-
-O front-end foi desenvolvido com **ReactJS**. A interface permite:
-
-- Autenticação de usuários  
-- Montagem do prato com seleção de itens  
-- Visualização de pedidos anteriores, 10 por página  
-- Troca da própria senha  
-- Cadastro, edição e desativação de funcionários, pelo administrador  
-- Resumo do dia, com as porções de cada item, para o administrador  
-- Integração completa com a API para envio e consulta de dados
+These files are written in Portuguese.
 
 ---
 
-### 🧠 Back-end
+### 💻 Front end
 
-A API foi construída com **NodeJS** e **NestJS**. Ela é responsável por:
+The front end was built with **ReactJS**. The interface offers:
 
-- Autenticar usuários e conferir o perfil de cada um  
-- Gerenciar os dados dos pedidos, pratos e categorias  
-- Realizar consultas e persistência no banco de dados
-
----
-
-### 🗄️ Banco de Dados
-
-Os dados são armazenados em um banco **PostgreSQL**, estruturado com entidades como:
-
-- Usuários  
-- Pedidos
-- Alimentos
-- Categorias de alimentos
+- User authentication  
+- Building a plate by selecting items  
+- Previous orders, 10 per page  
+- Changing your own password  
+- Registering, editing and deactivating employees, for the administrator  
+- A daily summary with the portions of each item, for the administrator  
+- Full integration with the API to send and retrieve data
 
 ---
 
-### 🐳 Containerização
+### 🧠 Back end
 
-Todo o projeto foi containerizado com **Docker**, incluindo um arquivo `docker-compose.yml` que:
+The API was built with **NodeJS** and **NestJS**. It is responsible for:
 
-- Sobe o banco de dados PostgreSQL com dados iniciais  
-- Builda e executa a API NestJS  
-- Builda e executa o front-end React  
-- Faz a conexão entre os serviços automaticamente
+- Authenticating users and checking each one's role  
+- Managing data for orders, dishes and categories  
+- Querying and saving data in the database
 
-## Passos para executar o projeto:
+---
 
-Com isso, a instalação é extremamente simples:
+### 🗄️ Database
+
+Data is stored in a **PostgreSQL** database, with entities such as:
+
+- Users  
+- Orders
+- Food items
+- Food categories
+
+---
+
+### 🐳 Containers
+
+The whole project runs in **Docker** containers, with a `docker-compose.yml` file that:
+
+- Starts the PostgreSQL database with initial data  
+- Builds and runs the NestJS API  
+- Builds and runs the React front end  
+- Connects the services automatically
+
+## Running the project
+
+With Docker installed, one command is enough:
 
 ```bash
 docker compose up
 ```
 
-Em seguida, acesse:
+Then open:
 
-| O quê | Endereço |
+| What | Address |
 |---|---|
-| Aplicação web | http://localhost:3000 |
-| Swagger da API | http://localhost:3077/api |
+| Web application | http://localhost:3000 |
+| API Swagger | http://localhost:3077/api |
 
-### Acesso
+### Access
 
-O banco já vem com estas contas, todas com a senha `123`:
+The database comes with these accounts, all with the password `123`:
 
-| Perfil | E-mail | O que faz |
+| Role | Email | What they can do |
 |---|---|---|
-| **Administrador** | `admin@gmail.com` | Cadastra funcionários, vê o resumo do dia e também faz pedidos |
-| **Funcionário** | `igor@gmail.com` | Faz pedidos e vê os próprios |
-| **Funcionário** | `joao@gmail.com` | Idem |
-| **Funcionário** | `maria@gmail.com` | Idem |
-| **Funcionário** | `melissa@gmail.com` | Idem |
-| **Funcionário** | `caio@gmail.com` | Idem |
+| **Administrator** | `admin@gmail.com` | Registers employees, sees the daily summary and also places orders |
+| **Employee** | `igor@gmail.com` | Places orders and sees their own |
+| **Employee** | `joao@gmail.com` | Same |
+| **Employee** | `maria@gmail.com` | Same |
+| **Employee** | `melissa@gmail.com` | Same |
+| **Employee** | `caio@gmail.com` | Same |
 
-Cada conta faz **um pedido por dia**, no horário de Brasília. Para testar mais pedidos, entre com outra.
+Each account can place **one order a day**, based on Brasília time. To test more orders, log in with another account.
 
-Os funcionários já vêm com pedidos de exemplo, de novembro e dezembro de 2025. Igor, Maria e João têm mais de 10, o que
-mostra a lista em páginas.
+The employees already have sample orders from November and December 2025. Igor, Maria and João have more than 10 each, so
+you can see the list split into pages.
 
-### Cadastrar um funcionário
+### Registering an employee
 
-1. Entre como administrador e abra o menu com o seu nome, no canto de cima.
-2. Em **Funcionários**, clique em **Novo funcionário** e preencha nome, e-mail e senha, com 8 caracteres ou mais.
-3. Passe o e-mail e a senha para a pessoa. O sistema não envia e-mail, e a senha não pode ser vista depois.
+1. Log in as the administrator and open the menu with your name, in the top corner.
+2. Under **Funcionários** (Employees), click **Novo funcionário** (New employee) and fill in the name, email and a
+   password with at least 8 characters.
+3. Give the email and password to the employee. The system does not send emails, and the password cannot be viewed later.
 
-Quem esquecer a senha pede uma nova ao administrador, em **Editar**. Quem sai da empresa pode ter a conta desativada, sem
-perder o histórico.
+Anyone who forgets their password can ask the administrator for a new one, set under **Editar** (Edit). When someone
+leaves the company, their account can be deactivated without losing its history.
 
 <details>
-<summary>Recuperar a senha do administrador</summary>
+<summary>Recovering the administrator's password</summary>
 
-O administrador troca a própria senha pelo menu. Se ela for perdida, ninguém a redefine pela tela: gere o hash de uma nova, que começa com `scrypt`:
+The administrator changes their own password from the menu. If it is lost, nobody can reset it from the interface. Generate the hash of a new one, which starts with `scrypt`:
 
 ```bash
 docker compose run --rm --no-deps api npm run --silent senha:hash
 ```
 
-Depois, grave-o no banco, no lugar indicado:
+Then open the database:
 
 ```bash
 docker compose exec db psql -U meuusuario -d banco_projeto_nest
 ```
 
+And save the hash in the place shown:
+
 ```sql
-update usuario set senha_hash = 'COLE_O_HASH_AQUI' where email = 'admin@gmail.com';
+update usuario set senha_hash = 'PASTE_THE_HASH_HERE' where email = 'admin@gmail.com';
 ```
 
 </details>
 
-### Verificar o projeto
+### Checking the project
 
-Confere tipos, lint, cores, build e testes, tudo em container. Os testes usam um banco próprio, sem tocar no seu:
+This checks types, lint, colors, build and tests, all in containers. The tests use their own database and never touch yours:
 
 ```bash
 ./scripts/check.sh
 ```
 
-### Seus dados
+### Your data
 
-`docker compose stop` para tudo e mantém os pedidos. Já `docker compose down` remove o banco: na próxima vez, ele volta
-aos dados iniciais.
+`docker compose stop` stops everything and keeps the orders. `docker compose down` removes the database: next time, it
+goes back to the initial data.
