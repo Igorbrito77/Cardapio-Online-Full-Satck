@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: minhasecreta
       POSTGRES_DB: banco_projeto_nest
     ports:
-      - '5440:5432'
+      - '127.0.0.1:5440:5432'
     volumes:
         # After the entrypoint calls initdb to create the default postgres user and database, it will run any *.sql files, run any executable *.sh scripts, and source any non-executable *.sh scripts found in that directory to do further initialization before starting the service.
         - ./api/sql/create_tables.sql:/docker-entrypoint-initdb.d/create_tables.sql
@@ -41,7 +41,7 @@ services:
       dockerfile: Dockerfile
     container_name: api-cardapio-dev
     ports:
-      - "3077:3077"
+      - "127.0.0.1:3077:3077"
     environment:
       DB_HOST: db
       DB_PORT: 5432 # a porta de dentro da rede do compose; 5440 é a de fora
@@ -62,7 +62,7 @@ services:
       dockerfile: Dockerfile
     container_name: manager-cardapio-dev
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       - api
     volumes:
