@@ -6,7 +6,7 @@ WORKDIR /app
 # Copia apenas package.json e package-lock.json para instalar dependências
 COPY package*.json ./
 
-RUN npm install
+RUN npm ci
 
 # Agora copia o restante do código
 COPY . .
